@@ -76,6 +76,8 @@ class Spec:
     # Where to draw the label: one block per center. Default is one block in the top band.
     centers: tuple[tuple[int, int], ...] = ((WIDTH // 2, TEXT_CENTER_Y),)
     max_box: tuple[int, int] = (TEXT_MAX_WIDTH, TEXT_MAX_HEIGHT)
+    # Additional blocks with their own text: (label, center, max_box).
+    extra: tuple[tuple[str, tuple[int, int], tuple[int, int]], ...] = ()
 
 
 SPECS = [
@@ -93,6 +95,7 @@ SPECS = [
         # Stacked OVER/TIME on both sides, below the logo badge; the center stays clear for the speaker.
         centers=((290, 650), (WIDTH - 290, 650)),
         max_box=(500, 470),
+        extra=(("OVER TIME", (WIDTH // 2, TEXT_CENTER_Y), (TEXT_MAX_WIDTH, TEXT_MAX_HEIGHT)),),
     ),
 ]
 
@@ -151,18 +154,20 @@ def render(spec: Spec, font_path: Path) -> tuple[Image.Image, list[Box]]:
     draw = ImageDraw.Draw(img)
     stroke_w = 10 if spec.stroke else 0
     pad_x, pad_y, edge = (50, 30, 14) if spec.band else (0, 0, 0)
-    font = fit_font(
-        font_path,
-        spec.label,
-        spec.max_box[0] - 2 * (stroke_w + pad_x),
-        spec.max_box[1] - 2 * (stroke_w + pad_y),
-    )
-    spacing = int(font.size) // 8
-    text_kw = dict(font=font, anchor="mm", align="center", spacing=spacing, stroke_width=stroke_w)
+    blocks = [(spec.label, c, spec.max_box) for c in spec.centers] + list(spec.extra)
 
     boxes: list[Box] = []
-    for center in spec.centers:
-        text_box = draw.multiline_textbbox(center, spec.label, **text_kw)
+    for label, center, max_box in blocks:
+        font = fit_font(
+            font_path,
+            label,
+            max_box[0] - 2 * (stroke_w + pad_x),
+            max_box[1] - 2 * (stroke_w + pad_y),
+        )
+        text_kw = dict(
+            font=font, anchor="mm", align="center", spacing=int(font.size) // 8, stroke_width=stroke_w
+        )
+        text_box = draw.multiline_textbbox(center, label, **text_kw)
         mark = text_box
         if spec.band:
             # Rounded highlight band hugging the text.
@@ -179,9 +184,12 @@ def render(spec: Spec, font_path: Path) -> tuple[Image.Image, list[Box]]:
                 outline=spec.band_edge,
                 width=edge if spec.band_edge else 0,
             )
-        draw.multiline_text(center, spec.label, fill=spec.text, stroke_fill=spec.stroke, **text_kw)
+        draw.multiline_text(center, label, fill=spec.text, stroke_fill=spec.stroke, **text_kw)
         if mark[0] < 0 or mark[2] > WIDTH or mark[1] < 0 or mark[3] > HEIGHT:
             raise ValueError(f"{spec.name}: text/band clipped at {mark}")
+        for other in boxes:
+            if not (mark[2] <= other[0] or mark[0] >= other[2] or mark[3] <= other[1] or mark[1] >= other[3]):
+                raise ValueError(f"{spec.name}: text blocks overlap: {mark} and {other}")
         boxes.append(mark)
     return img, boxes
 

@@ -14,6 +14,10 @@
   --card-green: #06ff01;
   --card-yellow: #e5ff00;
   --card-red: #ff0000;
+  /* Softer agenda colors (speaker list chips and dots), like the club's agenda sheet. */
+  --soft-green: #a6f59a;
+  --soft-yellow: #fbfba4;
+  --soft-red: #f4a08a;
   --radius: 10px;
   color-scheme: light;
 }
@@ -85,29 +89,46 @@ header.top .meeting label { min-width: 160px; }
 .tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 14px; }
 .tabs button[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 600; }
 
-.timer-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+.timer-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 820px) { .timer-layout { grid-template-columns: 1fr; } }
 
 .speakers { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
-.speakers ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+/* Keep the Speakers header and + visible while scrolling a long agenda. */
+.speakers > .row.between {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--panel);
+  margin: -12px -12px 0; padding: 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.speakers ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .speakers .add { font-size: 1.3rem; line-height: 1; width: 38px; height: 38px; padding: 0; background: var(--accent); color: #fff; border-color: var(--accent); }
-.speaker-row { display: flex; align-items: stretch; gap: 4px; }
+.speaker-row { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
 .speaker-row .select {
   flex: 1; display: flex; align-items: center; gap: 8px; text-align: left; min-width: 0;
 }
 .speaker-row.active .select { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .speaker-row .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .speaker-row .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.speaker-row .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; }
 .speaker-row .type { font-size: 0.78rem; color: var(--muted); }
+.chips { display: inline-flex; gap: 3px; }
+.chip {
+  font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  padding: 0 6px; border-radius: 999px; line-height: 1.5; color: #111;
+}
+.chip-green { background: var(--soft-green); }
+.chip-yellow { background: var(--soft-yellow); }
+.chip-red { background: var(--soft-red); }
 .speaker-row .time { font-variant-numeric: tabular-nums; }
 .speaker-row .live { color: var(--red); }
 .row-actions { display: flex; flex-direction: column; gap: 2px; }
 .row-actions button { padding: 0 6px; font-size: 0.75rem; line-height: 1.4; }
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--line); }
-.dot.phase-green { background: var(--card-green); }
-.dot.phase-yellow { background: var(--card-yellow); }
-.dot.phase-red { background: var(--card-red); }
-.dot.phase-end { background: #000; box-shadow: 0 0 0 2px var(--card-red); }
+.dot.phase-green { background: var(--soft-green); }
+.dot.phase-yellow { background: var(--soft-yellow); }
+.dot.phase-red { background: var(--soft-red); }
+.dot.phase-end { background: #000; box-shadow: 0 0 0 2px var(--soft-red); }
 
 .stage { display: grid; gap: 14px; min-width: 0; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); padding: 48px; text-align: center; }
@@ -161,10 +182,10 @@ header.top .meeting label { min-width: 160px; }
 .limit > label::before {
   content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;
 }
-.limit-green > label::before { background: var(--card-green); }
-.limit-yellow > label::before { background: var(--card-yellow); }
-.limit-red > label::before { background: var(--card-red); }
-.limit-end > label::before { background: #000; box-shadow: 0 0 0 1px var(--card-red); }
+.limit-green > label::before { background: var(--soft-green); }
+.limit-yellow > label::before { background: var(--soft-yellow); }
+.limit-red > label::before { background: var(--soft-red); }
+.limit-end > label::before { background: #000; box-shadow: 0 0 0 1px var(--soft-red); }
 
 .table-wrap { overflow-x: auto; margin-top: 10px; }
 table { border-collapse: collapse; width: 100%; }

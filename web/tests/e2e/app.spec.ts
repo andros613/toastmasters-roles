@@ -190,28 +190,28 @@ test('editor: an invalid limit is flagged and not saved', async ({ page }) => {
   await expect(page.getByLabel('Red', { exact: true })).toHaveValue('7:00');
 });
 
-test('table topics: + under the Table Topics Master inserts speakers in place', async ({ page }) => {
+test('table topics: + under the last table topics speaker inserts more in place', async ({ page }) => {
   await open(page);
   await page.getByRole('tab', { name: 'Config' }).click();
   await page.getByLabel('Config YAML').fill(readFileSync(new URL('../../../examples/club-meeting.yaml', import.meta.url), 'utf8'));
   await page.getByRole('button', { name: 'Apply' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
 
-  await page.getByTestId('speaker-row').filter({ hasText: 'Table Topics Master' }).getByRole('button').first().click();
+  await page.getByTestId('speaker-row').filter({ hasText: 'Table topics 3' }).getByRole('button').first().click();
   await page.getByRole('button', { name: 'Add speaker' }).click();
   await page.getByLabel('Speaker name', { exact: true }).fill('Alice');
   await page.getByRole('button', { name: 'Add speaker' }).click();
   await page.getByLabel('Speaker name', { exact: true }).fill('Ben');
 
   const names = await page.getByTestId('speaker-row').locator('.name').allTextContents();
-  expect(names.slice(7, 10)).toEqual(['Table Topics Master', 'Alice', 'Ben']);
-  expect(names[10]).toBe('Evaluator 1');
+  expect(names.slice(7, 13)).toEqual(['Table Topics Master', 'Table topics 1', 'Table topics 2', 'Table topics 3', 'Alice', 'Ben']);
+  expect(names[13]).toBe('Evaluator 1');
   await expect(page.getByTestId('speaker-row').filter({ hasText: 'Ben' })).toContainText('Table topics');
 });
 
 test('default setup: a first visit starts with the club meeting', async ({ page }) => {
   await open(page, { empty: false });
-  await expect(page.getByTestId('speaker-row')).toHaveCount(12);
+  await expect(page.getByTestId('speaker-row')).toHaveCount(15);
   await expect(page.getByTestId('speaker-row').first()).toContainText('Toastmaster');
 });
 
@@ -239,7 +239,7 @@ test('default setup: custom default, empty default, and back to the club meeting
   await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
-  await expect(page.getByTestId('speaker-row')).toHaveCount(12);
+  await expect(page.getByTestId('speaker-row')).toHaveCount(15);
 
   // Empty.
   await page.getByRole('tab', { name: 'Config' }).click();
@@ -249,4 +249,35 @@ test('default setup: custom default, empty default, and back to the club meeting
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
   await expect(page.getByTestId('speaker-row')).toHaveCount(0);
+});
+
+test('agenda: each speaker row shows green/yellow/red chips; type hidden when it repeats the name', async ({ page }) => {
+  await open(page, { empty: false });
+  const sp1 = page.getByTestId('speaker-row').filter({ hasText: 'Speaker 1' });
+  await expect(sp1.getByTestId('limit-chip')).toHaveText(['4:00', '5:00', '6:00']);
+  await expect(sp1.locator('.chip-green')).toHaveText('4:00');
+  await expect(sp1.locator('.chip-red')).toHaveText('6:00');
+  await expect(sp1.locator('.type')).toHaveText('Ice Breaker');
+
+  const timer = page.getByTestId('speaker-row').filter({ hasText: /^Timer/ });
+  await expect(timer.getByTestId('limit-chip')).toHaveText(['0:30', '1:00', '1:30']);
+  await expect(page.getByTestId('speaker-row').first().locator('.type')).toHaveCount(0); // "Toastmaster" / "Toastmaster"
+});
+
+test('agenda: the Speakers header and + stay visible when scrolled to the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 });
+  await open(page, { empty: false });
+  await page.getByTestId('speaker-row').last().scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('speaker-row').first()).not.toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Add speaker' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Speakers' })).toBeInViewport();
+});
+
+test('agenda: chips use the soft agenda colors, the big timer keeps the card colors', async ({ page }) => {
+  await open(page, { empty: false });
+  const chip = (c: string) =>
+    page.getByTestId('speaker-row').first().locator(`.chip-${c}`).evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await chip('green')).toBe('rgb(166, 245, 154)');
+  expect(await chip('yellow')).toBe('rgb(251, 251, 164)');
+  expect(await chip('red')).toBe('rgb(244, 160, 138)');
 });

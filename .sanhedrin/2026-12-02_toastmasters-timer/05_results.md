@@ -14,6 +14,7 @@
 | 10 | + inserts below the selected speaker; preset `next`; `examples/club-meeting.yaml` (user request); tests first | 111/111 | 9/9 (new: table topics in place) | 0 errors | ✅ |
 | 11 | Default setup for new meetings: built-in Club meeting on first visit and Clear; saved custom or empty default in Config (user request); tests first | 119/119 | 11/11 | 0 errors | ✅ |
 | 12 | Card colors #06ff01/#e5ff00/#ff0000 on the website and Zoom images; past END = black with OVER TIME badge, no flashing (user request); e2e expectations updated first | 119/119 | 11/11 | 0 errors | ✅ |
+| 13 | Agenda: soft G/Y/R chips per speaker row, type hidden when it repeats the name; 3 table topics slots in club YAML; sticky Speakers header + (verified the test fails without it); fixed row overflow found in screenshot, with a layout test (user requests) | 119/119 | 14/14 | 0 errors | ✅ |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

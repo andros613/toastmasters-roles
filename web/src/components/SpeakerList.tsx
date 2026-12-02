@@ -26,6 +26,7 @@ export function SpeakerList({ session, now, onSelect, onAdd, onMove, onDelete }:
           const sec = elapsedSec(sp, now);
           const running = isRunning(sp);
           const active = sp.id === session.activeSpeakerId;
+          const type = presetLabel(session, sp);
           return (
             <li
               key={sp.id}
@@ -37,7 +38,16 @@ export function SpeakerList({ session, now, onSelect, onAdd, onMove, onDelete }:
                 <span className={`dot phase-${sp.segments.length ? phaseAt(sp.limits, sec) : 'none'}`} aria-hidden />
                 <span className="who">
                   <span className="name">{sp.name || '(no name)'}</span>
-                  <span className="type">{presetLabel(session, sp)}</span>
+                  <span className="meta">
+                    {type.trim().toLowerCase() !== sp.name.trim().toLowerCase() && <span className="type">{type}</span>}
+                    <span className="chips" aria-label={`Green ${formatDuration(sp.limits.green)}, yellow ${formatDuration(sp.limits.yellow)}, red ${formatDuration(sp.limits.red)}`}>
+                      {(['green', 'yellow', 'red'] as const).map((k) => (
+                        <span key={k} className={`chip chip-${k}`} data-testid="limit-chip">
+                          {formatDuration(sp.limits[k])}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
                 </span>
                 <span className="time">
                   {formatDuration(sec)}

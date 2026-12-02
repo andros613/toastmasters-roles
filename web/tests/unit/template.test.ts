@@ -67,10 +67,10 @@ describe('startNewMeeting', () => {
     expect(startNewMeeting('2026-12-09', null, ids)).toEqual(newSession('2026-12-09'));
   });
 
-  it('with the club template starts with its 12 speakers and presets, for today', () => {
+  it('with the club template starts with its 15 speakers and presets, for today', () => {
     const s = startNewMeeting('2026-12-09', CLUB, ids);
     expect(s.meeting.date).toBe('2026-12-09');
-    expect(s.speakers).toHaveLength(12);
+    expect(s.speakers).toHaveLength(15);
     expect(s.speakers[0]).toMatchObject({ name: 'Toastmaster', notes: '', segments: [] });
     expect(s.presets.some((p) => p.id === 'table-topics-master')).toBe(true);
     expect(s.activeSpeakerId).toBe(s.speakers[0].id);

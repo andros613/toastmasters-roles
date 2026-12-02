@@ -22,19 +22,30 @@ export const STATUS_LABEL: Record<Status, string> = {
   'past-end': 'Past END',
 };
 
-/** Returns the limits unchanged if valid; throws naming the offending field otherwise. */
+/** Thrown by validateLimits; `field` names the limit that broke the rule. */
+export class LimitsError extends Error {
+  readonly field: LimitKey;
+  constructor(field: LimitKey, message: string) {
+    super(message);
+    this.field = field;
+    this.name = 'LimitsError';
+  }
+}
+
+/** Returns the limits unchanged if valid; throws a LimitsError naming the offending field otherwise. */
 export function validateLimits(limits: Limits): Limits {
   for (const k of LIMIT_KEYS) {
     if (!Number.isInteger(limits[k])) {
-      throw new Error(`${k} must be a whole number of seconds, got ${limits[k]}`);
+      throw new LimitsError(k, `${k} must be a whole number of seconds, got ${limits[k]}`);
     }
   }
-  if (limits.green <= 0) throw new Error(`green must be greater than 0:00`);
+  if (limits.green <= 0) throw new LimitsError('green', `green must be greater than 0:00`);
   for (let i = 1; i < LIMIT_KEYS.length; i++) {
     const prev = LIMIT_KEYS[i - 1];
     const cur = LIMIT_KEYS[i];
     if (limits[cur] <= limits[prev]) {
-      throw new Error(
+      throw new LimitsError(
+        cur,
         `${cur} (${formatDuration(limits[cur])}) must be greater than ${prev} (${formatDuration(limits[prev])})`,
       );
     }

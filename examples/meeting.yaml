@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://andros613.com/toastmasters-timer/timings.schema.json
+#
+# Toastmasters Timer config. Load it in the app via Config → Import file… (or paste and Apply).
+# Durations are "m:ss" strings or whole seconds. END defaults to red + endGrace when omitted.
+version: 1
+
+meeting:
+  title: Weekly meeting
+  date: "2026-12-02"
+
+endGrace: "0:30"
+
+# Built-in presets: icebreaker (4/5/6), prepared (5/6/7), table-topics (1/1:30/2), evaluation (2/2:30/3).
+# A preset here with the same id overrides the built-in; a new id adds one.
+presets:
+  - id: humorous
+    label: Humorous speech
+    green: "5:00"
+    yellow: "6:00"
+    red: "7:00"
+
+speakers:
+  - name: Jane Doe
+    preset: prepared
+  - name: Bob
+    preset: table-topics
+    red: "2:15" # per-speaker override; END becomes red + endGrace
+  - name: Guest
+    green: "2:00"
+    yellow: "2:30"
+    red: "3:00"
+    end: "3:20"

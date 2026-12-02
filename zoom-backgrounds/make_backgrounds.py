@@ -80,10 +80,11 @@ class Spec:
     extra: tuple[tuple[str, tuple[int, int], tuple[int, int]], ...] = ()
 
 
+# Green/yellow/red match the club's timer cards (#06ff01, #e5ff00, #ff0000).
 SPECS = [
-    Spec("green", None, "#1f9d55", "#ffffff"),
-    Spec("yellow", None, "#f2c200", "#1a1a1a"),
-    Spec("red", None, "#d7263d", "#ffffff"),
+    Spec("green", None, "#06ff01", "#1a1a1a"),
+    Spec("yellow", None, "#e5ff00", "#1a1a1a"),
+    Spec("red", None, "#ff0000", "#ffffff"),
     Spec(
         "overtime",
         "OVER\nTIME",

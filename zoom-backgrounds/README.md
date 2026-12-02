@@ -5,9 +5,9 @@ top band so it stays visible above your head; the center and lower area is left 
 
 | File | When to use |
 |---|---|
-| `green.png` | Minimum time reached (green, white "GREEN") |
-| `yellow.png` | Midpoint / warning (yellow, dark "YELLOW") |
-| `red.png` | Maximum time reached (red, white "RED") |
+| `green.png` | Minimum time reached (plain green) |
+| `yellow.png` | Midpoint / warning (plain yellow) |
+| `red.png` | Maximum time reached (plain red) |
 | `overtime.png` | Past the grace period (black, yellow "OVER TIME" on a red highlight) |
 
 ## Set one as your Zoom background

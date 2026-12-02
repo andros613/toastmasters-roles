@@ -65,7 +65,7 @@ BADGE_RADIUS = 28
 @dataclass(frozen=True)
 class Spec:
     name: str
-    label: str
+    label: str | None  # None: plain color, no text
     background: str
     text: str
     stroke: str | None = None
@@ -74,9 +74,9 @@ class Spec:
 
 
 SPECS = [
-    Spec("green", "GREEN", "#1f9d55", "#ffffff"),
-    Spec("yellow", "YELLOW", "#f2c200", "#1a1a1a"),
-    Spec("red", "RED", "#d7263d", "#ffffff"),
+    Spec("green", None, "#1f9d55", "#ffffff"),
+    Spec("yellow", None, "#f2c200", "#1a1a1a"),
+    Spec("red", None, "#d7263d", "#ffffff"),
     Spec(
         "overtime",
         "OVER TIME",
@@ -134,9 +134,11 @@ def fit_font(
 
 def render(
     spec: Spec, font_path: Path
-) -> tuple[Image.Image, tuple[int, int, int, int]]:
-    """Draw one background. Returns the image and the bounding box of all text/band marks."""
+) -> tuple[Image.Image, tuple[int, int, int, int] | None]:
+    """Draw one background. Returns the image and the bounding box of all text/band marks (None if no text)."""
     img = Image.new("RGB", (WIDTH, HEIGHT), spec.background)
+    if spec.label is None:
+        return img, None
     draw = ImageDraw.Draw(img)
     stroke_w = 10 if spec.stroke else 0
     font = fit_font(
@@ -235,7 +237,7 @@ def load_logo(path: Path) -> Image.Image:
 
 
 def add_logo_badge(
-    img: Image.Image, logo: Image.Image, marks_box: tuple[int, int, int, int]
+    img: Image.Image, logo: Image.Image, marks_box: tuple[int, int, int, int] | None
 ) -> Image.Image:
     """Paste the unmodified logo on a white rounded badge in the top-left corner."""
     pad = max(24, logo.height // 3)  # clear space around the mark, inside the badge
@@ -245,7 +247,7 @@ def add_logo_badge(
         BADGE_MARGIN + logo.width + 2 * pad,
         BADGE_MARGIN + logo.height + 2 * pad,
     )
-    overlaps = not (
+    overlaps = marks_box is not None and not (
         badge[2] <= marks_box[0]
         or badge[0] >= marks_box[2]
         or badge[3] <= marks_box[1]

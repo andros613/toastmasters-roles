@@ -1,0 +1,20 @@
+# 05 — Results
+
+| Iter | What changed | Unit (vitest) | E2E (Playwright) | Build/check | Pass? |
+|---|---|---|---|---|---|
+| 1 | M1 time + limits | 44/44 | n/a | n/a | ✅ M1 |
+| 2 | M2+M3 config, session, storage | 95/96: zod union swallowed the duration message | n/a | tsc: missing @types/node | ❌ |
+| 3 | Duration error on the regex branch; add @types/node | 96/96 | n/a | 0 errors | ✅ M2, M3 |
+| 4 | M5 Markdown + PDF export | 101/101 | n/a | 0 errors | ✅ M5 |
+| 5 | M4 UI + e2e suite | 101/101 | did not start: stale Astro 7 preview lock | 0 errors | ❌ |
+| 6 | `astro preview --ignore-lock` | 101/101 | 3/8: inexact locators ("Start" ⊂ "Clear & start…"); Preset select's name contained "Prepa**red**"; YAML test checked rows on the Config tab | 0 errors | ❌ |
+| 7 | Explicit `<label for>` on editor fields (a11y fix); exact locators; YAML test switches to the Timer tab | 101/101 | 7/8: Notes textarea inside its label had its value in its accessible name | 0 errors | ❌ |
+| 8 | Explicit labels for Notes and Config YAML | **101/101** | **8/8** | **0 errors** | ✅ M4, M6 (local) |
+
+Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
+Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.
+
+Spec deviations: Astro 7 (spec said 6; 7 is current). TypeScript 6 (pinned by @astrojs/check's peer range).
+
+Remaining: create the GitHub repo + push (needs approval), verify the live URL + schema URL return 200, and manual
+checks (Present mode in Safari; VS Code YAML modeline).

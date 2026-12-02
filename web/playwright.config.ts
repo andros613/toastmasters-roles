@@ -12,7 +12,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npx astro build && npx astro preview --port ${PORT}`,
+    command: `npx astro build && npx astro preview --ignore-lock --port ${PORT}`,
     url: `http://localhost:${PORT}/toastmasters-timer/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

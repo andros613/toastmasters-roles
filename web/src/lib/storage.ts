@@ -2,7 +2,7 @@
  * localStorage persistence. Loaded data is validated; invalid data is reported, never silently wiped.
  */
 import { z } from 'zod';
-import { LIMIT_KEYS, validateLimits, type Limits } from './limits';
+import { LimitsError, validateLimits, type Limits } from './limits';
 import { DATE_RE, type Session } from './session';
 
 export const STORAGE_KEY = 'toastmasters-timer:v1';
@@ -20,7 +20,8 @@ const LimitsSchema = z
     try {
       validateLimits(l as Limits);
     } catch (e) {
-      ctx.addIssue({ code: 'custom', message: (e as Error).message, path: [LIMIT_KEYS.find((k) => (e as Error).message.startsWith(k)) ?? ''] });
+      if (!(e instanceof LimitsError)) throw e;
+      ctx.addIssue({ code: 'custom', message: e.message, path: [e.field] });
     }
   });
 

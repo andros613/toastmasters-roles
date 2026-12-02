@@ -1,0 +1,177 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+
+const T0 = new Date('2026-12-02T19:00:00Z');
+
+async function open(page: Page) {
+  await page.clock.install({ time: T0 });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Toastmasters Timer' })).toBeVisible();
+}
+
+async function addSpeaker(page: Page, name: string, preset?: string) {
+  await page.getByRole('button', { name: 'Add speaker' }).click();
+  const nameInput = page.getByLabel('Speaker name', { exact: true });
+  await nameInput.fill(name);
+  if (preset) await page.getByLabel('Preset', { exact: true }).selectOption(preset);
+}
+
+const timer = (page: Page) => page.getByTestId('big-timer');
+const display = (page: Page) => page.getByTestId('timer-display');
+const phaseLabel = (page: Page) => page.getByTestId('phase-label');
+
+test('timing flow: colors change at each mark and the summary records the time', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane', 'icebreaker');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+
+  await page.clock.runFor('03:59');
+  await expect(display(page)).toHaveText('3:59');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'none');
+
+  await page.clock.runFor(1000);
+  await expect(timer(page)).toHaveAttribute('data-phase', 'green');
+  await expect(phaseLabel(page)).toHaveText('GREEN');
+
+  await page.clock.runFor('01:00');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'yellow');
+  await expect(phaseLabel(page)).toHaveText('YELLOW');
+
+  await page.clock.runFor('01:00');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'red');
+  await expect(phaseLabel(page)).toHaveText('RED');
+
+  await page.clock.runFor('00:30');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'end');
+  await expect(timer(page)).toHaveClass(/flash/);
+  await expect(phaseLabel(page)).toHaveText('PAST END');
+
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.getByRole('tab', { name: 'Summary' }).click();
+  const row = page.getByRole('row', { name: /Jane/ });
+  await expect(row).toContainText('6:30');
+  await expect(row).toContainText('Over');
+});
+
+test('+ on the fly: starting a new speaker stops the running one', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane', 'icebreaker');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor('00:10');
+
+  await addSpeaker(page, 'Quick');
+  await page.getByLabel('Green', { exact: true }).fill('0:30');
+  await page.getByLabel('Yellow', { exact: true }).fill('0:45');
+  await page.getByLabel('Red', { exact: true }).fill('1:00');
+  await page.getByLabel('END', { exact: true }).fill('1:10');
+  await page.getByLabel('END', { exact: true }).blur();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor('00:31');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'green');
+
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Jane' })).toContainText('0:10');
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Quick' })).toContainText('0:31');
+  await expect(page.locator('[data-testid="speaker-row"][data-running="true"]')).toHaveCount(1);
+});
+
+test('persistence: a running timer and notes survive a reload', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane');
+  await page.getByLabel('Notes', { exact: true }).fill('Strong opening line');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor('01:10');
+  await page.reload();
+  await page.clock.runFor('00:05');
+  await expect(display(page)).toHaveText('1:15');
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Notes', { exact: true })).toHaveValue('Strong opening line');
+});
+
+test('clear: cancel keeps data, confirm wipes it (also after reload)', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane');
+  await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
+  await expect(page.getByRole('dialog')).toContainText('cannot be undone');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(0);
+});
+
+test('YAML: valid config applies; invalid config shows the error and changes nothing', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'Config' }).click();
+  const box = page.getByLabel('Config YAML');
+  await box.fill('version: 1\nspeakers:\n  - { name: Ann, preset: table-topics }\n  - { name: Ben, preset: evaluation }\n');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('status')).toContainText('2 speakers');
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(2);
+  await page.getByRole('tab', { name: 'Config' }).click();
+
+  await box.fill('version: 1\nspeakers:\n  - name: Cal\n    green: "1:30"\n    yellow: "1:00"\n    red: "2:00"\n');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByTestId('config-error')).toContainText('speakers[0].yellow (line 5)');
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(2);
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Cal' })).toHaveCount(0);
+});
+
+test('exports: Markdown and PDF download with the right content', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane');
+  await page.getByLabel('Notes', { exact: true }).fill('Nice gestures');
+  await page.getByRole('tab', { name: 'Summary' }).click();
+
+  const [md] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Markdown' }).click()]);
+  expect(md.suggestedFilename()).toBe('toastmasters-timer_2026-12-02.md');
+  const mdText = readFileSync(await md.path(), 'utf8');
+  expect(mdText).toContain('Jane');
+  expect(mdText).toContain('Nice gestures');
+
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export PDF' }).click()]);
+  expect(pdf.suggestedFilename()).toBe('toastmasters-timer_2026-12-02.pdf');
+  expect(readFileSync(await pdf.path()).subarray(0, 4).toString()).toBe('%PDF');
+});
+
+test('invalid stored data: error screen, raw data kept until Clear', async ({ page }) => {
+  await page.clock.install({ time: T0 });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('toastmasters-timer:v1', '{broken');
+      sessionStorage.setItem('seeded', '1');
+    }
+  });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Saved data could not be loaded' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download raw data' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('toastmasters-timer:v1'))).toBe('{broken');
+
+  const [raw] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download raw data' }).click()]);
+  expect(readFileSync(await raw.path(), 'utf8')).toBe('{broken');
+
+  await page.getByRole('button', { name: 'Clear saved data' }).click();
+  await expect(page.getByRole('heading', { name: 'Toastmasters Timer' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('toastmasters-timer:v1'))).not.toBe('{broken');
+});
+
+test('editor: an invalid limit is flagged and not saved', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Jane', 'prepared');
+  const red = page.getByLabel('Red', { exact: true });
+  await red.fill('5:99');
+  await red.blur();
+  await expect(red).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByTestId('limits-error')).toContainText('5:99');
+  await red.fill('7:00');
+  await page.getByLabel('Yellow', { exact: true }).fill('7:30');
+  await page.getByLabel('Yellow', { exact: true }).blur();
+  await expect(page.getByTestId('limits-error')).toContainText('greater than yellow');
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Jane' })).toContainText('Prepared speech');
+  await page.reload();
+  await expect(page.getByLabel('Red', { exact: true })).toHaveValue('7:00');
+});

@@ -1,0 +1,245 @@
+import { useCallback, useEffect, useState } from 'react';
+import { downloadText, newId, todayLocal } from '../lib/browser';
+import { isRunning, newSession, presetLabel, reducer, runningSpeaker, type Action, type Session } from '../lib/session';
+import { STORAGE_KEY, loadSession, saveSession } from '../lib/storage';
+import { BigTimer } from './BigTimer';
+import { ConfigPanel } from './ConfigPanel';
+import { ConfirmDialog } from './ConfirmDialog';
+import { SpeakerEditor } from './SpeakerEditor';
+import { SpeakerList } from './SpeakerList';
+import { Summary } from './Summary';
+
+type Tab = 'timer' | 'summary' | 'config';
+type Boot =
+  | { kind: 'ready'; session: Session; storageError: string | null }
+  | { kind: 'bad-storage'; error: string; raw: string };
+
+function boot(): Boot {
+  let storage: Storage;
+  try {
+    storage = window.localStorage;
+    const r = loadSession(storage);
+    if (!r.ok) return { kind: 'bad-storage', error: r.error, raw: r.raw };
+    return { kind: 'ready', session: r.session ?? newSession(todayLocal()), storageError: null };
+  } catch (e) {
+    return {
+      kind: 'ready',
+      session: newSession(todayLocal()),
+      storageError: `Browser storage is unavailable (${(e as Error).message}). Your data will NOT be saved.`,
+    };
+  }
+}
+
+export default function App() {
+  const [bootState, setBootState] = useState<Boot>(boot);
+  if (bootState.kind === 'bad-storage') {
+    return (
+      <main className="bad-storage">
+        <h1>Saved data could not be loaded</h1>
+        <p>The data saved in this browser is damaged or from an incompatible version. It has not been deleted.</p>
+        <pre className="field-error">{bootState.error}</pre>
+        <div className="row">
+          <button type="button" onClick={() => downloadText(bootState.raw, 'toastmasters-timer_raw-data.json', 'application/json')}>
+            Download raw data
+          </button>
+          <button
+            type="button"
+            className="danger"
+            onClick={() => {
+              window.localStorage.removeItem(STORAGE_KEY);
+              setBootState(boot());
+            }}
+          >
+            Clear saved data
+          </button>
+        </div>
+      </main>
+    );
+  }
+  return <TimerApp initial={bootState.session} initialStorageError={bootState.storageError} />;
+}
+
+function TimerApp({ initial, initialStorageError }: { initial: Session; initialStorageError: string | null }) {
+  const [session, setSession] = useState(initial);
+  const [now, setNow] = useState(() => Date.now());
+  const [tab, setTab] = useState<Tab>('timer');
+  const [error, setError] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState(initialStorageError);
+  const [confirm, setConfirm] = useState<null | { kind: 'clear' } | { kind: 'delete'; id: string }>(null);
+
+  const dispatch = useCallback((action: Action) => {
+    setSession((s) => {
+      try {
+        const next = reducer(s, action);
+        setError(null);
+        return next;
+      } catch (e) {
+        setError((e as Error).message);
+        return s;
+      }
+    });
+  }, []);
+
+  // Persist every change.
+  useEffect(() => {
+    if (initialStorageError) return;
+    const r = saveSession(window.localStorage, session);
+    setStorageError(r.ok ? null : `${r.error}. Recent changes are NOT saved; export your report now.`);
+  }, [session, initialStorageError]);
+
+  // Tick the display. Elapsed time is computed from timestamps, so the interval only drives re-rendering.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(t);
+  }, []);
+
+  const active = session.speakers.find((s) => s.id === session.activeSpeakerId) ?? null;
+
+  const toggle = useCallback(() => {
+    if (!active) return;
+    const t = Date.now();
+    setNow(t);
+    dispatch(isRunning(active) ? { type: 'stop', now: t } : { type: 'start', id: active.id, now: t });
+  }, [active, dispatch]);
+
+  // Space toggles Start/Stop when not typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || tab !== 'timer') return;
+      const el = e.target as HTMLElement;
+      if (el.closest('input, textarea, select, button, [contenteditable="true"]')) return;
+      e.preventDefault();
+      toggle();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggle, tab]);
+
+  const running = runningSpeaker(session);
+
+  return (
+    <div className="app">
+      <header className="top">
+        <h1>Toastmasters Timer</h1>
+        <div className="row wrap meeting">
+          <label>
+            <span>Meeting title</span>
+            <input
+              value={session.meeting.title}
+              placeholder="e.g. Weekly meeting"
+              onChange={(e) => dispatch({ type: 'setMeeting', title: e.target.value })}
+            />
+          </label>
+          <label>
+            <span>Meeting date</span>
+            <input
+              type="date"
+              value={session.meeting.date}
+              onChange={(e) => e.target.value && dispatch({ type: 'setMeeting', date: e.target.value })}
+            />
+          </label>
+          <button type="button" className="danger" onClick={() => setConfirm({ kind: 'clear' })}>
+            Clear &amp; start new meeting
+          </button>
+        </div>
+      </header>
+
+      {storageError && (
+        <p className="banner warn" role="alert">
+          {storageError}
+        </p>
+      )}
+      {error && (
+        <p className="banner error" role="alert" data-testid="app-error">
+          {error} <button type="button" onClick={() => setError(null)}>Dismiss</button>
+        </p>
+      )}
+
+      <nav className="tabs" role="tablist">
+        {(['timer', 'summary', 'config'] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+            {t === 'timer' ? 'Timer' : t === 'summary' ? 'Summary' : 'Config'}
+            {t === 'timer' && running && tab !== 'timer' ? ' ●' : ''}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'timer' && (
+        <div className="timer-layout">
+          <SpeakerList
+            session={session}
+            now={now}
+            onSelect={(id) => dispatch({ type: 'select', id })}
+            onAdd={() => dispatch({ type: 'addSpeaker', id: newId() })}
+            onMove={(id, delta) => dispatch({ type: 'moveSpeaker', id, delta })}
+            onDelete={(id) => setConfirm({ kind: 'delete', id })}
+          />
+          <main className="stage">
+            {active ? (
+              <>
+                <BigTimer
+                  speaker={active}
+                  presetLabel={presetLabel(session, active)}
+                  now={now}
+                  onStart={toggle}
+                  onStop={toggle}
+                  onReset={() => dispatch({ type: 'reset', id: active.id })}
+                />
+                <SpeakerEditor
+                  speaker={active}
+                  presets={session.presets}
+                  onRename={(name) => dispatch({ type: 'renameSpeaker', id: active.id, name })}
+                  onPreset={(presetId) => dispatch({ type: 'setPreset', id: active.id, presetId })}
+                  onLimits={(limits) => dispatch({ type: 'setLimits', id: active.id, limits })}
+                />
+                <div className="field notes">
+                  <label htmlFor="speaker-notes">Notes</label>
+                  <textarea
+                    id="speaker-notes"
+                    rows={6}
+                    value={active.notes}
+                    placeholder="Notes about this speaker…"
+                    onChange={(e) => dispatch({ type: 'setNotes', id: active.id, notes: e.target.value })}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="empty">
+                <p>Add a speaker with the + button to begin.</p>
+              </div>
+            )}
+          </main>
+        </div>
+      )}
+      {tab === 'summary' && <Summary session={session} now={now} />}
+      {tab === 'config' && <ConfigPanel session={session} onApply={setSession} />}
+
+      <ConfirmDialog
+        open={confirm?.kind === 'clear'}
+        title="Clear and start a new meeting?"
+        message="This deletes all speakers, times and notes. This cannot be undone."
+        confirmLabel="Delete everything"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          dispatch({ type: 'clear', today: todayLocal() });
+          setConfirm(null);
+        }}
+      />
+      <ConfirmDialog
+        open={confirm?.kind === 'delete'}
+        title="Delete this speaker?"
+        message={`This deletes ${session.speakers.find((s) => confirm?.kind === 'delete' && s.id === confirm.id)?.name ?? 'the speaker'}, their time and notes.`}
+        confirmLabel="Delete speaker"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          if (confirm?.kind === 'delete') dispatch({ type: 'removeSpeaker', id: confirm.id });
+          setConfirm(null);
+        }}
+      />
+
+      <footer className="muted">
+        Everything is saved in this browser only. Export your report before clearing site data.
+      </footer>
+    </div>
+  );
+}

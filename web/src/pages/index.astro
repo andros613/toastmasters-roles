@@ -1,0 +1,18 @@
+---
+import App from '../components/App.tsx';
+import '../styles/global.css';
+const base = import.meta.env.BASE_URL;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A big, color-coded speech timer for the Toastmasters Timer role, with notes and Markdown/PDF reports." />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>Toastmasters Timer</title>
+  </head>
+  <body>
+    <App client:only="react" />
+    <noscript>Toastmasters Timer needs JavaScript.</noscript>
+  </body>
+</html>

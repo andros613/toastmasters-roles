@@ -15,9 +15,9 @@
   --card-yellow: #e5ff00;
   --card-red: #ff0000;
   /* Softer agenda colors (speaker list chips and dots), like the club's agenda sheet. */
-  --soft-green: #a6f59a;
-  --soft-yellow: #fbfba4;
-  --soft-red: #f4a08a;
+  --soft-green: #86e07a;
+  --soft-yellow: #f2e86b;
+  --soft-red: #ec7f66;
   --radius: 10px;
   color-scheme: light;
 }

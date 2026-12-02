@@ -277,7 +277,7 @@ test('agenda: chips use the soft agenda colors, the big timer keeps the card col
   await open(page, { empty: false });
   const chip = (c: string) =>
     page.getByTestId('speaker-row').first().locator(`.chip-${c}`).evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(await chip('green')).toBe('rgb(166, 245, 154)');
-  expect(await chip('yellow')).toBe('rgb(251, 251, 164)');
-  expect(await chip('red')).toBe('rgb(244, 160, 138)');
+  expect(await chip('green')).toBe('rgb(134, 224, 122)');
+  expect(await chip('yellow')).toBe('rgb(242, 232, 107)');
+  expect(await chip('red')).toBe('rgb(236, 127, 102)');
 });

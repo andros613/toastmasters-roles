@@ -121,8 +121,10 @@ speakers:                      # optional; the agenda
 
 ## UI **[B:all]**
 - **Left: speaker list.** Each row shows the name, preset label, and elapsed time with a color dot. Clicking a row
-  selects that speaker. A **+** button adds a speaker using the default preset (the last one used, otherwise
-  `prepared`). Rows can be deleted (with an in-page confirm) and reordered with ↑/↓.
+  selects that speaker. A **+** button adds a speaker **directly below the selected speaker** (changed 2026-12-02 so
+  table topics speakers can be added in place). It takes the timing of the speaker above: that preset's `next` preset
+  if set (e.g. Table Topics Master → `next: table-topics`), otherwise the same preset or the same custom limits. With
+  nobody selected it appends with the default preset (the last one used, otherwise `prepared`). Rows can be deleted (with an in-page confirm) and reordered with ↑/↓.
 - **Speaker editor** (selected speaker): name, preset dropdown (choosing one fills the four limits), and four
   `m:ss` inputs for green/yellow/red/END. Editing a limit sets the preset to "custom". Invalid input is marked and not
   saved, and the field shows the reason.

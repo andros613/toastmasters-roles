@@ -3,12 +3,13 @@
 A big, color-coded speech timer for the Toastmasters **Timer** role.
 Live at **https://andros613.com/toastmasters-timer/**.
 
-- Add speakers on the fly (**+**), each with green / yellow / red / END marks (presets or custom).
+- Add speakers on the fly: **+** inserts directly below the selected speaker with the same timing (or the preset's
+  `next`, e.g. Table Topics Master → Table topics). Each speaker has green / yellow / red / END marks.
 - Full-width timer that turns green, yellow and red at each mark and flashes past END; **Present** goes fullscreen.
 - Start/Stop (or the Space key) records each speaker's time; Stop then Start adds to the same total.
 - Notes per speaker; **Summary** with under / on time / over / past END; export to **Markdown** or **PDF**.
 - Timings from the web UI or a **YAML config** ([schema](https://andros613.com/toastmasters-timer/timings.schema.json),
-  [example](examples/meeting.yaml)).
+  [example](examples/meeting.yaml), [club agenda](examples/club-meeting.yaml)).
 - Everything is saved in your browser (localStorage) only. Nothing is sent to a server. **Clear & start new meeting**
   wipes it after a confirmation. Clearing site data also wipes it, so export your report first.
 
@@ -34,6 +35,10 @@ speakers:
   - { name: Jane Doe, preset: prepared }
   - { name: Bob, preset: table-topics, red: "2:15" }
 ```
+
+A preset can set `next: <preset id>`: pressing **+** while a speaker with that preset is selected adds the new
+speaker below it with the `next` preset. The [club agenda](examples/club-meeting.yaml) uses this so table topics
+speakers can be added under the Table Topics Master as they come up.
 
 Durations are `"m:ss"` or whole seconds. Limits must be ascending (green < yellow < red < END). Errors are reported
 with their path and line, and an invalid file changes nothing. Applying a config matches speakers by name, keeps

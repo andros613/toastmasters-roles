@@ -11,6 +11,7 @@
 | 7 | Explicit `<label for>` on editor fields (a11y fix); exact locators; YAML test switches to the Timer tab | 101/101 | 7/8: Notes textarea inside its label had its value in its accessible name | 0 errors | ❌ |
 | 8 | Explicit labels for Notes and Config YAML | **101/101** | **8/8** | **0 errors** | ✅ M4, M6 (local) |
 | 9 | Summary column order → #, Speaker, Type, Time, Status ‖ G/Y/R/END (user request); golden updated first | 101/101 | 9/9 (incl. screenshot run) | 0 errors | ✅ |
+| 10 | + inserts below the selected speaker; preset `next`; `examples/club-meeting.yaml` (user request); tests first | 111/111 | 9/9 (new: table topics in place) | 0 errors | ✅ |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

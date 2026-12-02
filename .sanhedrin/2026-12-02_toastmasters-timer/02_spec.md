@@ -15,8 +15,8 @@ Fully static single-page app on GitHub Pages. No backend, and no data leaves the
 - Not using `@andros613/theme`: this tool isn't part of the Jewish-learning brand, and skipping it avoids the
   GitHub Packages auth step in CI. It gets its own small stylesheet.
 
-### Dependencies (all permissive licences, all run locally)
-| Package | Use | Licence |
+### Dependencies (all permissive licenses, all run locally)
+| Package | Use | License |
 |---|---|---|
 | astro, @astrojs/react, react, react-dom | UI | MIT |
 | zod (v4) | runtime validation + JSON Schema generation (`z.toJSONSchema`) | MIT |
@@ -82,8 +82,8 @@ clears that speaker's segments. **[B:Start/Stop]**
 ## Built-in presets
 | id | label | green | yellow | red | end |
 |---|---|---|---|---|---|
-| `prepared` | Prepared speech | 4:00 | 5:00 | 6:00 | 6:30 |
-| `speech-5-7` | Speech (5–7) | 5:00 | 6:00 | 7:00 | 7:30 |
+| `icebreaker` | Ice Breaker | 4:00 | 5:00 | 6:00 | 6:30 |
+| `prepared` | Prepared speech | 5:00 | 6:00 | 7:00 | 7:30 |
 | `table-topics` | Table topics | 1:00 | 1:30 | 2:00 | 2:30 |
 | `evaluation` | Evaluation | 2:00 | 2:30 | 3:00 | 3:30 |
 
@@ -96,7 +96,7 @@ version: 1
 meeting: { title: "Weekly meeting", date: "2026-12-02" }   # optional
 endGrace: "0:30"                                           # optional
 presets:                       # optional; same id overrides a built-in, new id adds one
-  - { id: prepared, label: Prepared speech, green: "4:00", yellow: "5:00", red: "6:00" }
+  - { id: prepared, label: Prepared speech, green: "5:00", yellow: "6:00", red: "7:00" }
 speakers:                      # optional; the agenda
   - { name: Jane Doe, preset: prepared }
   - { name: Bob, preset: table-topics, red: "2:15" }       # per-field override
@@ -120,7 +120,7 @@ speakers:                      # optional; the agenda
   **Import file…** and **Download YAML** buttons, and shows validation errors inline.
 
 ## UI **[B:all]**
-- **Left: speaker list.** Each row shows the name, preset label, and elapsed time with a colour dot. Clicking a row
+- **Left: speaker list.** Each row shows the name, preset label, and elapsed time with a color dot. Clicking a row
   selects that speaker. A **+** button adds a speaker using the default preset (the last one used, otherwise
   `prepared`). Rows can be deleted (with an in-page confirm) and reordered with ↑/↓.
 - **Speaker editor** (selected speaker): name, preset dropdown (choosing one fills the four limits), and four
@@ -148,7 +148,7 @@ speakers:                      # optional; the agenda
 - **Markdown** (`toastmasters-timer_<date>.md`): meeting title and date, a summary table (same columns as the UI),
   then one section per speaker with their notes. Pipes and newlines in names and notes are escaped inside the table.
   The output is deterministic for a given session and `now`, which a golden-file test checks.
-- **PDF** (`toastmasters-timer_<date>.pdf`): the same content, built with jsPDF + autotable, with a coloured status
+- **PDF** (`toastmasters-timer_<date>.pdf`): the same content, built with jsPDF + autotable, with a colored status
   cell. The PDF is generated in the browser and nothing is uploaded.
 - If a speaker is still running at export time, their row says "(running)" next to the elapsed time.
 

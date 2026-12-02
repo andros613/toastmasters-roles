@@ -11,12 +11,12 @@ The meeting's timer (you), on a laptop, possibly with the screen turned toward t
 
 ## What it does
 - **Speakers list.** Type in each speaker's name and their green / yellow / red / END times. A **+** button
-  adds another speaker at any time during the meeting. Common speech types (prepared speech 4/5/6,
+  adds another speaker at any time during the meeting. Common speech types (Ice Breaker 4/5/6, prepared speech 5/6/7,
   table topics 1/1½/2, evaluation, and others) are ready-made presets, and any speaker's times can be
   changed on the spot.
 - **Big timer.** A large clock fills the screen. The whole background turns green, yellow, red at each
-  mark, and signals clearly (flashing) once the speaker passes END. The current colour is also written
-  as a word, so it's readable without relying on colour alone.
+  mark, and signals clearly (flashing) once the speaker passes END. The current color is also written
+  as a word, so it's readable without relying on color alone.
 - **Start / Stop.** The time recorded for each speaker is based on when you click Start and Stop.
 - **Notes.** A text box per speaker for your notes.
 - **Summary.** A table of every speaker: their target times, how long they actually spoke, and whether
@@ -32,7 +32,7 @@ The meeting's timer (you), on a laptop, possibly with the screen turned toward t
 ## Success looks like
 - At a real meeting you can run the whole Timer role from this page: add speakers as they come,
   time them, take notes, and hand over a Markdown or PDF report at the end.
-- Colours change at exactly the configured marks.
+- Colors change at exactly the configured marks.
 - Refreshing the page mid-speech loses nothing, and the clock is still right.
 - Live at **https://andros613.com/toastmasters-timer/**.
 

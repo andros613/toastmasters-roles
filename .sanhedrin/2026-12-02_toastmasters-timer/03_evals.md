@@ -18,7 +18,7 @@ Written before the code. Changing anything here after approval needs your OK.
 
 **limits.test.ts**
 - `validateLimits` accepts 240/300/360/390. It throws, naming the field, for equal values, for descending values, and for zero.
-- `phaseAt` at every boundary for prepared limits: 239→none, 240→green, 299→green, 300→yellow, 360→red,
+- `phaseAt` at every boundary for icebreaker limits (4/5/6/6:30): 239→none, 240→green, 299→green, 300→yellow, 360→red,
   389→red, 390→end, 10 000→end.
 - `statusFor`: not-started, under, on-time at exactly green and at exactly red, over at red+1, past-end at end+1.
 
@@ -56,7 +56,7 @@ Written before the code. Changing anything here after approval needs your OK.
 - `toPdf` returns a non-empty Blob with type `application/pdf` whose text contains every speaker name.
 
 ## End-to-end (`web/tests/e2e/`, Playwright with `page.clock` faked time)
-1. **Timing flow:** add speaker "Jane" (prepared) → Start → advance 3:59: label `—`/neutral → advance 1s: GREEN →
+1. **Timing flow:** add speaker "Jane" (icebreaker) → Start → advance 3:59: label `—`/neutral → advance 1s: GREEN →
    5:00: YELLOW → 6:00: RED → 6:30: past END (flashing class set) → Stop → the summary shows `6:30` and "past END".
 2. **+ on the fly:** while Jane runs, click **+**, set custom 0:30/0:45/1:00/1:10, start the new speaker →
    Jane's segment stops automatically and only one timer runs.
@@ -73,5 +73,5 @@ Written before the code. Changing anything here after approval needs your OK.
 8. **Invalid limit input in the editor:** typing `5:99` marks the field invalid and the saved limits don't change.
 
 ## Manual check (once, before calling it done)
-- Present mode in Chrome and Safari: the colours are readable from across a room, and the label is visible.
+- Present mode in Chrome and Safari: the colors are readable from across a room, and the label is visible.
 - The YAML modeline gives autocomplete and validation in VS Code (with the YAML extension).

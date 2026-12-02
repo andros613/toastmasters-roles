@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { downloadText, newId, todayLocal } from '../lib/browser';
 import { isRunning, newSession, presetLabel, reducer, runningSpeaker, type Action, type Session } from '../lib/session';
 import { STORAGE_KEY, loadSession, saveSession } from '../lib/storage';
+import { describeTemplate } from './ConfigPanel';
+import { loadTemplate, startNewMeeting, templateYaml } from '../lib/template';
 import { BigTimer } from './BigTimer';
 import { ConfigPanel } from './ConfigPanel';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -20,7 +22,17 @@ function boot(): Boot {
     storage = window.localStorage;
     const r = loadSession(storage);
     if (!r.ok) return { kind: 'bad-storage', error: r.error, raw: r.raw };
-    return { kind: 'ready', session: r.session ?? newSession(todayLocal()), storageError: null };
+    if (r.session) return { kind: 'ready', session: r.session, storageError: null };
+    try {
+      const session = startNewMeeting(todayLocal(), templateYaml(loadTemplate(storage)), newId);
+      return { kind: 'ready', session, storageError: null };
+    } catch (e) {
+      return {
+        kind: 'ready',
+        session: newSession(todayLocal()),
+        storageError: `Your default setup is invalid, so this meeting started empty. Fix it in the Config tab.\n${(e as Error).message}`,
+      };
+    }
   } catch (e) {
     return {
       kind: 'ready',
@@ -57,6 +69,14 @@ export default function App() {
     );
   }
   return <TimerApp initial={bootState.session} initialStorageError={bootState.storageError} />;
+}
+
+function safeTemplate() {
+  try {
+    return loadTemplate(window.localStorage);
+  } catch {
+    return loadTemplate({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+  }
 }
 
 function TimerApp({ initial, initialStorageError }: { initial: Session; initialStorageError: string | null }) {
@@ -217,12 +237,19 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
       <ConfirmDialog
         open={confirm?.kind === 'clear'}
         title="Clear and start a new meeting?"
-        message="This deletes all speakers, times and notes. This cannot be undone."
+        message={`This deletes all speakers, times and notes. This cannot be undone. ${
+          confirm?.kind === 'clear' ? `The new meeting starts from your default setup: ${describeTemplate(safeTemplate())}.` : ''
+        }`}
         confirmLabel="Delete everything"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
-          dispatch({ type: 'clear', today: todayLocal() });
           setConfirm(null);
+          try {
+            setSession(startNewMeeting(todayLocal(), templateYaml(safeTemplate()), newId));
+            setError(null);
+          } catch (e) {
+            setError(`Could not start from your default setup, so nothing was cleared: ${(e as Error).message}`);
+          }
         }}
       />
       <ConfirmDialog

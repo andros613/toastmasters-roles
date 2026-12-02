@@ -12,6 +12,7 @@
 | 8 | Explicit labels for Notes and Config YAML | **101/101** | **8/8** | **0 errors** | ✅ M4, M6 (local) |
 | 9 | Summary column order → #, Speaker, Type, Time, Status ‖ G/Y/R/END (user request); golden updated first | 101/101 | 9/9 (incl. screenshot run) | 0 errors | ✅ |
 | 10 | + inserts below the selected speaker; preset `next`; `examples/club-meeting.yaml` (user request); tests first | 111/111 | 9/9 (new: table topics in place) | 0 errors | ✅ |
+| 11 | Default setup for new meetings: built-in Club meeting on first visit and Clear; saved custom or empty default in Config (user request); tests first | 119/119 | 11/11 | 0 errors | ✅ |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

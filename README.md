@@ -10,6 +10,8 @@ Live at **https://andros613.com/toastmasters-timer/**.
 - Notes per speaker; **Summary** with under / on time / over / past END; export to **Markdown** or **PDF**.
 - Timings from the web UI or a **YAML config** ([schema](https://andros613.com/toastmasters-timer/timings.schema.json),
   [example](examples/meeting.yaml), [club agenda](examples/club-meeting.yaml)).
+- New meetings (first visit and **Clear & start new meeting**) start from a default setup: the built-in
+  [club agenda](examples/club-meeting.yaml), your own saved YAML, or empty (Config tab).
 - Everything is saved in your browser (localStorage) only. Nothing is sent to a server. **Clear & start new meeting**
   wipes it after a confirmation. Clearing site data also wipes it, so export your report first.
 

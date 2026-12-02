@@ -3,7 +3,17 @@ import { expect, test, type Page } from '@playwright/test';
 
 const T0 = new Date('2026-12-02T19:00:00Z');
 
-async function open(page: Page) {
+/** Most tests start from an empty meeting: set the default setup to "empty" unless a test changed it. */
+async function startEmpty(page: Page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('toastmasters-timer:template:v1') === null) {
+      localStorage.setItem('toastmasters-timer:template:v1', '');
+    }
+  });
+}
+
+async function open(page: Page, { empty = true } = {}) {
+  if (empty) await startEmpty(page);
   await page.clock.install({ time: T0 });
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Toastmasters Timer' })).toBeVisible();
@@ -193,4 +203,46 @@ test('table topics: + under the Table Topics Master inserts speakers in place', 
   expect(names.slice(7, 10)).toEqual(['Table Topics Master', 'Alice', 'Ben']);
   expect(names[10]).toBe('Evaluator 1');
   await expect(page.getByTestId('speaker-row').filter({ hasText: 'Ben' })).toContainText('Table topics');
+});
+
+test('default setup: a first visit starts with the club meeting', async ({ page }) => {
+  await open(page, { empty: false });
+  await expect(page.getByTestId('speaker-row')).toHaveCount(12);
+  await expect(page.getByTestId('speaker-row').first()).toContainText('Toastmaster');
+});
+
+test('default setup: custom default, empty default, and back to the club meeting', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('speaker-row')).toHaveCount(0);
+
+  // Custom default from the Config box.
+  await page.getByRole('tab', { name: 'Config' }).click();
+  await page.getByLabel('Config YAML').fill('version: 1\nspeakers:\n  - { name: Solo, preset: prepared }\n');
+  await page.getByRole('button', { name: 'Use as default for new meetings' }).click();
+  await expect(page.getByTestId('template-status')).toContainText('your saved setup (1 speaker)');
+  await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
+  await expect(page.getByRole('dialog')).toContainText('default setup');
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(1);
+
+  // Back to the built-in club meeting.
+  await page.getByRole('tab', { name: 'Config' }).click();
+  await page.getByRole('button', { name: 'Reset default to Club meeting' }).click();
+  await expect(page.getByTestId('template-status')).toContainText('Club meeting (built-in)');
+  await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(12);
+
+  // Empty.
+  await page.getByRole('tab', { name: 'Config' }).click();
+  await page.getByRole('button', { name: 'Start new meetings empty' }).click();
+  await expect(page.getByTestId('template-status')).toContainText('empty');
+  await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row')).toHaveCount(0);
 });

@@ -166,3 +166,5 @@ dialog.confirm h2 { margin-bottom: 8px; }
 
 .bad-storage { max-width: 720px; margin: 40px auto; padding: 0 16px; }
 footer { margin-top: 24px; font-size: 0.85rem; text-align: center; }
+
+h2.section { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }

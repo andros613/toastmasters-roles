@@ -4,6 +4,8 @@ export interface Preset {
   id: string;
   label: string;
   limits: Limits;
+  /** Preset for a speaker added with + directly below one using this preset (default: the same preset). */
+  next?: string;
 }
 
 export const DEFAULT_END_GRACE = 30;

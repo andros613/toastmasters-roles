@@ -175,3 +175,22 @@ test('editor: an invalid limit is flagged and not saved', async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel('Red', { exact: true })).toHaveValue('7:00');
 });
+
+test('table topics: + under the Table Topics Master inserts speakers in place', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'Config' }).click();
+  await page.getByLabel('Config YAML').fill(readFileSync(new URL('../../../examples/club-meeting.yaml', import.meta.url), 'utf8'));
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+
+  await page.getByTestId('speaker-row').filter({ hasText: 'Table Topics Master' }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Add speaker' }).click();
+  await page.getByLabel('Speaker name', { exact: true }).fill('Alice');
+  await page.getByRole('button', { name: 'Add speaker' }).click();
+  await page.getByLabel('Speaker name', { exact: true }).fill('Ben');
+
+  const names = await page.getByTestId('speaker-row').locator('.name').allTextContents();
+  expect(names.slice(7, 10)).toEqual(['Table Topics Master', 'Alice', 'Ben']);
+  expect(names[10]).toBe('Evaluator 1');
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Ben' })).toContainText('Table topics');
+});

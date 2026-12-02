@@ -31,7 +31,8 @@ export interface Session {
 }
 
 export type Action =
-  | { type: 'addSpeaker'; id: string; name?: string; presetId?: string }
+  /** `after`: insert directly below that speaker and derive the timing from it; otherwise append. */
+  | { type: 'addSpeaker'; id: string; name?: string; presetId?: string; after?: string }
   | { type: 'removeSpeaker'; id: string }
   | { type: 'moveSpeaker'; id: string; delta: -1 | 1 }
   | { type: 'renameSpeaker'; id: string; name: string }
@@ -116,21 +117,43 @@ export function reducer(s: Session, a: Action): Session {
   switch (a.type) {
     case 'addSpeaker': {
       if (s.speakers.some((x) => x.id === a.id)) throw new Error(`Speaker id "${a.id}" already exists`);
-      const presetId =
-        a.presetId ??
-        [...s.speakers].reverse().find((x) => x.presetId !== null)?.presetId ??
-        (s.presets.some((p) => p.id === DEFAULT_PRESET_ID) ? DEFAULT_PRESET_ID : s.presets[0]?.id);
-      if (!presetId) throw new Error('No presets available to add a speaker with');
-      const preset = findPreset(s, presetId);
+      let insertAt = s.speakers.length;
+      let presetId: string | null | undefined = a.presetId;
+      let customLimits: Limits | undefined;
+      if (a.after !== undefined) {
+        const i = indexOf(s, a.after);
+        insertAt = i + 1;
+        const above = s.speakers[i];
+        const abovePreset = above.presetId === null ? undefined : s.presets.find((p) => p.id === above.presetId);
+        if (presetId === undefined) {
+          if (abovePreset) presetId = abovePreset.next ?? abovePreset.id;
+          else {
+            presetId = null;
+            customLimits = { ...above.limits };
+          }
+        }
+      }
+      if (presetId === undefined) {
+        presetId =
+          [...s.speakers].reverse().find((x) => x.presetId !== null)?.presetId ??
+          (s.presets.some((p) => p.id === DEFAULT_PRESET_ID) ? DEFAULT_PRESET_ID : s.presets[0]?.id);
+        if (!presetId) throw new Error('No presets available to add a speaker with');
+      }
+      const preset = presetId === null ? undefined : findPreset(s, presetId);
+      const defaultName = preset
+        ? `${preset.label} ${s.speakers.filter((x) => x.presetId === preset.id).length + 1}`
+        : `Speaker ${s.speakers.length + 1}`;
       const speaker: Speaker = {
         id: a.id,
-        name: a.name ?? `Speaker ${s.speakers.length + 1}`,
-        presetId: preset.id,
-        limits: { ...preset.limits },
+        name: a.name ?? defaultName,
+        presetId: preset?.id ?? null,
+        limits: preset ? { ...preset.limits } : customLimits!,
         notes: '',
         segments: [],
       };
-      return { ...s, speakers: [...s.speakers, speaker], activeSpeakerId: a.id };
+      const speakers = s.speakers.slice();
+      speakers.splice(insertAt, 0, speaker);
+      return { ...s, speakers, activeSpeakerId: a.id };
     }
     case 'removeSpeaker': {
       const i = indexOf(s, a.id);

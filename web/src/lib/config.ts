@@ -40,6 +40,10 @@ const PresetConfig = z.strictObject({
   yellow: limitFields.yellow.unwrap(),
   red: limitFields.red.unwrap(),
   end: limitFields.end,
+  next: z
+    .string()
+    .optional()
+    .meta({ description: 'Preset for a speaker added with + directly below one using this preset, e.g. table-topics.' }),
 });
 
 const SpeakerConfig = z
@@ -171,10 +175,16 @@ export function parseConfigYaml(text: string): ResolvedConfig {
     seenPresetIds.add(p.id);
     const limits = resolve(['presets', i], p);
     if (!limits) return;
-    const preset = { id: p.id, label: p.label, limits };
+    const preset: Preset = { id: p.id, label: p.label, limits, ...(p.next !== undefined ? { next: p.next } : {}) };
     const at = presets.findIndex((x) => x.id === p.id);
     if (at >= 0) presets[at] = preset;
     else presets.push(preset);
+  });
+
+  (cfg.presets ?? []).forEach((p, i) => {
+    if (p.next !== undefined && !presets.some((x) => x.id === p.next)) {
+      issues.push(`${where(['presets', i, 'next'])}: unknown preset "${p.next}"; known: ${presets.map((x) => x.id).join(', ')}`);
+    }
   });
 
   const speakers: ResolvedSpeaker[] = [];
@@ -253,7 +263,12 @@ export function configToYaml(session: Session): string {
     version: 1,
     meeting: { title: session.meeting.title, date: session.meeting.date },
     endGrace: formatDuration(session.endGrace),
-    presets: session.presets.map((p) => ({ id: p.id, label: p.label, ...limitsToYaml(p.limits) })),
+    presets: session.presets.map((p) => ({
+      id: p.id,
+      label: p.label,
+      ...limitsToYaml(p.limits),
+      ...(p.next !== undefined ? { next: p.next } : {}),
+    })),
     speakers: session.speakers.map((sp) => {
       const preset = sp.presetId === null ? undefined : session.presets.find((p) => p.id === sp.presetId);
       const same = preset && LIMIT_KEYS.every((k) => preset.limits[k] === sp.limits[k]);

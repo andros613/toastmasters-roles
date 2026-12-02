@@ -159,3 +159,55 @@ describe('reducer: editing', () => {
     expect(s).toEqual(before);
   });
 });
+
+describe('reducer: add after the selected speaker', () => {
+  function clubLike(): Session {
+    let s = newSession('2026-12-02');
+    s = { ...s, presets: [...s.presets, { id: 'ttm', label: 'Table Topics Master', limits: { green: 60, yellow: 90, red: 120, end: 150 }, next: 'table-topics' }] };
+    s = reducer(s, { type: 'addSpeaker', id: 'm', name: 'Master', presetId: 'ttm' });
+    s = reducer(s, { type: 'addSpeaker', id: 'e', name: 'Evaluator', presetId: 'evaluation' });
+    return s;
+  }
+
+  it('inserts directly below the given speaker and selects the new one', () => {
+    let s = clubLike();
+    s = reducer(s, { type: 'addSpeaker', id: 't1', after: 'm' });
+    s = reducer(s, { type: 'addSpeaker', id: 't2', after: 't1' });
+    expect(s.speakers.map((x) => x.id)).toEqual(['m', 't1', 't2', 'e']);
+    expect(s.activeSpeakerId).toBe('t2');
+  });
+
+  it("uses the preset's `next` when set, otherwise copies the preset above", () => {
+    let s = clubLike();
+    s = reducer(s, { type: 'addSpeaker', id: 't1', after: 'm' });
+    expect(s.speakers[1].presetId).toBe('table-topics');
+    s = reducer(s, { type: 'addSpeaker', id: 't2', after: 't1' });
+    expect(s.speakers[2].presetId).toBe('table-topics');
+    s = reducer(s, { type: 'addSpeaker', id: 'e2', after: 'e' });
+    expect(s.speakers[4].presetId).toBe('evaluation');
+  });
+
+  it('names new speakers after their preset, numbered', () => {
+    let s = clubLike();
+    s = reducer(s, { type: 'addSpeaker', id: 't1', after: 'm' });
+    s = reducer(s, { type: 'addSpeaker', id: 't2', after: 't1' });
+    expect(s.speakers.slice(1, 3).map((x) => x.name)).toEqual(['Table topics 1', 'Table topics 2']);
+  });
+
+  it('copies custom limits from a custom speaker above', () => {
+    let s = clubLike();
+    s = reducer(s, { type: 'setLimits', id: 'e', limits: { green: 10, yellow: 20, red: 30, end: 40 } });
+    s = reducer(s, { type: 'addSpeaker', id: 'c', after: 'e' });
+    expect(s.speakers[2].presetId).toBeNull();
+    expect(s.speakers[2].limits).toEqual({ green: 10, yellow: 20, red: 30, end: 40 });
+  });
+
+  it('an explicit presetId wins over the speaker above', () => {
+    const s = reducer(clubLike(), { type: 'addSpeaker', id: 'x', after: 'm', presetId: 'icebreaker' });
+    expect(s.speakers[1].presetId).toBe('icebreaker');
+  });
+
+  it('throws for an unknown `after` id', () => {
+    expect(() => reducer(clubLike(), { type: 'addSpeaker', id: 'x', after: 'nope' })).toThrow(/Unknown speaker "nope"/);
+  });
+});

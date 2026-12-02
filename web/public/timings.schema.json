@@ -104,6 +104,10 @@
                 "maximum": 9007199254740991
               }
             ]
+          },
+          "next": {
+            "description": "Preset for a speaker added with + directly below one using this preset, e.g. table-topics.",
+            "type": "string"
           }
         },
         "required": [

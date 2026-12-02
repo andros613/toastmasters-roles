@@ -9,6 +9,7 @@ import { newSession, reducer } from '../../src/lib/session';
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const EXAMPLE = read('../../../examples/meeting.yaml');
+const CLUB = read('../../../examples/club-meeting.yaml');
 
 describe('built-in presets', () => {
   it('match the spec table', () => {
@@ -162,5 +163,38 @@ describe('JSON Schema', () => {
     ['wrong version', { version: 2 }],
   ])('ajv rejects %s', (_l, doc) => {
     expect(validate(doc)).toBe(false);
+  });
+});
+
+describe('club-meeting example and preset `next`', () => {
+  it('parses the club agenda in order with the right timings', () => {
+    const c = parseConfigYaml(CLUB);
+    expect(c.speakers.map((x) => x.name)).toEqual([
+      'Toastmaster', 'Timer', 'Grammarian / Distractions Keeper', 'Toastie Tip', 'Speaker 1', 'Speaker 2', 'Speaker 3',
+      'Table Topics Master', 'Evaluator 1', 'Evaluator 2', 'Evaluator 3', 'General Evaluator',
+    ]);
+    const by = Object.fromEntries(c.speakers.map((x) => [x.name, x.limits]));
+    expect(by['Timer']).toEqual({ green: 30, yellow: 60, red: 90, end: 120 });
+    expect(by['Speaker 1']).toEqual({ green: 240, yellow: 300, red: 360, end: 390 });
+    expect(by['Speaker 2']).toEqual({ green: 300, yellow: 360, red: 420, end: 450 });
+    expect(by['Table Topics Master']).toEqual({ green: 60, yellow: 90, red: 120, end: 150 });
+    expect(by['General Evaluator']).toEqual({ green: 120, yellow: 150, red: 180, end: 210 });
+    expect(c.presets.find((p) => p.id === 'table-topics-master')?.next).toBe('table-topics');
+  });
+
+  it('rejects a `next` that names an unknown preset', () => {
+    expect(() =>
+      parseConfigYaml('version: 1\npresets:\n  - { id: a, label: A, green: 1, yellow: 2, red: 3, next: nope }\n'),
+    ).toThrow(/presets\[0\]\.next \(line 3\).*unknown preset "nope"/);
+  });
+
+  it('round-trips `next` through configToYaml', () => {
+    const s = applyConfig(newSession('2026-12-02'), parseConfigYaml(CLUB), () => crypto.randomUUID());
+    expect(parseConfigYaml(configToYaml(s)).presets).toEqual(s.presets);
+  });
+
+  it('ajv accepts the club example', () => {
+    const v = new Ajv2020({ allErrors: true, strict: false }).compile(JSON.parse(read('../../public/timings.schema.json')));
+    expect(v(parseYaml(CLUB)), JSON.stringify(v.errors)).toBe(true);
   });
 });

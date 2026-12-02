@@ -34,7 +34,9 @@ const SessionSchema = z
     version: z.literal(1),
     meeting: z.strictObject({ title: z.string(), date: z.string().regex(DATE_RE) }),
     endGrace: z.number().int().min(0),
-    presets: z.array(z.strictObject({ id: z.string(), label: z.string(), limits: LimitsSchema })),
+    presets: z.array(
+      z.strictObject({ id: z.string(), label: z.string(), limits: LimitsSchema, next: z.string().optional() }),
+    ),
     speakers: z.array(
       z.strictObject({
         id: z.string(),

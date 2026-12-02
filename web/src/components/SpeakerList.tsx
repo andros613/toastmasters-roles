@@ -16,7 +16,7 @@ export function SpeakerList({ session, now, onSelect, onAdd, onMove, onDelete }:
     <aside className="speakers" aria-label="Speakers">
       <div className="row between">
         <h2>Speakers</h2>
-        <button type="button" className="add" aria-label="Add speaker" title="Add speaker" onClick={onAdd}>
+        <button type="button" className="add" aria-label="Add speaker" title="Add a speaker below the selected one" onClick={onAdd}>
           +
         </button>
       </div>

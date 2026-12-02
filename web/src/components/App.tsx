@@ -170,7 +170,7 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
             session={session}
             now={now}
             onSelect={(id) => dispatch({ type: 'select', id })}
-            onAdd={() => dispatch({ type: 'addSpeaker', id: newId() })}
+            onAdd={() => dispatch({ type: 'addSpeaker', id: newId(), after: session.activeSpeakerId ?? undefined })}
             onMove={(id, delta) => dispatch({ type: 'moveSpeaker', id, delta })}
             onDelete={(id) => setConfirm({ kind: 'delete', id })}
           />

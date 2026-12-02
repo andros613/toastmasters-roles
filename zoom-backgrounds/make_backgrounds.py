@@ -33,6 +33,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 logger = logging.getLogger("make_backgrounds")
 
+Box = tuple[int, int, int, int]
+
 WIDTH, HEIGHT = 1920, 1080
 HERE = Path(__file__).resolve().parent
 LOGO_DIR = HERE / "logo"
@@ -71,6 +73,9 @@ class Spec:
     stroke: str | None = None
     band: str | None = None  # highlight band behind the text
     band_edge: str | None = None  # outline color of the band
+    # Where to draw the label: one block per center. Default is one block in the top band.
+    centers: tuple[tuple[int, int], ...] = ((WIDTH // 2, TEXT_CENTER_Y),)
+    max_box: tuple[int, int] = (TEXT_MAX_WIDTH, TEXT_MAX_HEIGHT)
 
 
 SPECS = [
@@ -79,12 +84,15 @@ SPECS = [
     Spec("red", None, "#d7263d", "#ffffff"),
     Spec(
         "overtime",
-        "OVER TIME",
+        "OVER\nTIME",
         "#000000",
         "#f2c200",
         stroke="#000000",
         band="#d7263d",
         band_edge="#f2c200",
+        # Stacked OVER/TIME on both sides, below the logo badge; the center stays clear for the speaker.
+        centers=((290, 650), (WIDTH - 290, 650)),
+        max_box=(500, 470),
     ),
 ]
 
@@ -124,73 +132,58 @@ def fit_font(
     font_path: Path, text: str, max_w: int, max_h: int
 ) -> ImageFont.FreeTypeFont:
     """Largest font size whose rendered text fits in max_w x max_h."""
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     for size in range(400, 20, -4):
         font = ImageFont.truetype(str(font_path), size)
-        left, top, right, bottom = font.getbbox(text)
+        left, top, right, bottom = probe.multiline_textbbox(
+            (0, 0), text, font=font, align="center", spacing=size // 8
+        )
         if right - left <= max_w and bottom - top <= max_h:
             return font
     raise ValueError(f"Cannot fit {text!r} into {max_w}x{max_h}")
 
 
-def render(
-    spec: Spec, font_path: Path
-) -> tuple[Image.Image, tuple[int, int, int, int] | None]:
-    """Draw one background. Returns the image and the bounding box of all text/band marks (None if no text)."""
+def render(spec: Spec, font_path: Path) -> tuple[Image.Image, list[Box]]:
+    """Draw one background. Returns the image and the bounding boxes of all text/band marks."""
     img = Image.new("RGB", (WIDTH, HEIGHT), spec.background)
     if spec.label is None:
-        return img, None
+        return img, []
     draw = ImageDraw.Draw(img)
     stroke_w = 10 if spec.stroke else 0
+    pad_x, pad_y, edge = (50, 30, 14) if spec.band else (0, 0, 0)
     font = fit_font(
         font_path,
         spec.label,
-        TEXT_MAX_WIDTH - 2 * stroke_w,
-        TEXT_MAX_HEIGHT - 2 * stroke_w,
+        spec.max_box[0] - 2 * (stroke_w + pad_x),
+        spec.max_box[1] - 2 * (stroke_w + pad_y),
     )
+    spacing = int(font.size) // 8
+    text_kw = dict(font=font, anchor="mm", align="center", spacing=spacing, stroke_width=stroke_w)
 
-    text_box = draw.textbbox(
-        (WIDTH // 2, TEXT_CENTER_Y),
-        spec.label,
-        font=font,
-        anchor="mm",
-        stroke_width=stroke_w,
-    )
-    marks_box = text_box
-    if spec.band:
-        # Rounded highlight band hugging the text (not full width, so the corner stays free).
-        pad_x, pad_y, edge = 50, 30, 14
-        band = (
-            text_box[0] - pad_x,
-            text_box[1] - pad_y,
-            text_box[2] + pad_x,
-            text_box[3] + pad_y,
-        )
-        draw.rounded_rectangle(
-            band,
-            radius=36,
-            fill=spec.band,
-            outline=spec.band_edge,
-            width=edge if spec.band_edge else 0,
-        )
-        marks_box = band
-
-    draw.text(
-        (WIDTH // 2, TEXT_CENTER_Y),
-        spec.label,
-        font=font,
-        fill=spec.text,
-        anchor="mm",
-        stroke_width=stroke_w,
-        stroke_fill=spec.stroke,
-    )
-    if (
-        marks_box[0] < 0
-        or marks_box[2] > WIDTH
-        or marks_box[1] < 0
-        or marks_box[3] > HEIGHT
-    ):
-        raise ValueError(f"{spec.name}: text/band clipped at {marks_box}")
-    return img, marks_box
+    boxes: list[Box] = []
+    for center in spec.centers:
+        text_box = draw.multiline_textbbox(center, spec.label, **text_kw)
+        mark = text_box
+        if spec.band:
+            # Rounded highlight band hugging the text.
+            mark = (
+                text_box[0] - pad_x,
+                text_box[1] - pad_y,
+                text_box[2] + pad_x,
+                text_box[3] + pad_y,
+            )
+            draw.rounded_rectangle(
+                mark,
+                radius=36,
+                fill=spec.band,
+                outline=spec.band_edge,
+                width=edge if spec.band_edge else 0,
+            )
+        draw.multiline_text(center, spec.label, fill=spec.text, stroke_fill=spec.stroke, **text_kw)
+        if mark[0] < 0 or mark[2] > WIDTH or mark[1] < 0 or mark[3] > HEIGHT:
+            raise ValueError(f"{spec.name}: text/band clipped at {mark}")
+        boxes.append(mark)
+    return img, boxes
 
 
 def download_logo(url: str) -> Path:
@@ -237,7 +230,7 @@ def load_logo(path: Path) -> Image.Image:
 
 
 def add_logo_badge(
-    img: Image.Image, logo: Image.Image, marks_box: tuple[int, int, int, int] | None
+    img: Image.Image, logo: Image.Image, marks: list[Box]
 ) -> Image.Image:
     """Paste the unmodified logo on a white rounded badge in the top-left corner."""
     pad = max(24, logo.height // 3)  # clear space around the mark, inside the badge
@@ -247,16 +240,11 @@ def add_logo_badge(
         BADGE_MARGIN + logo.width + 2 * pad,
         BADGE_MARGIN + logo.height + 2 * pad,
     )
-    overlaps = marks_box is not None and not (
-        badge[2] <= marks_box[0]
-        or badge[0] >= marks_box[2]
-        or badge[3] <= marks_box[1]
-        or badge[1] >= marks_box[3]
-    )
-    if overlaps:
-        raise ValueError(
-            f"Logo badge {badge} would overlap the text/band {marks_box}; brand rules forbid overlapping copy"
-        )
+    for m in marks:
+        if not (badge[2] <= m[0] or badge[0] >= m[2] or badge[3] <= m[1] or badge[1] >= m[3]):
+            raise ValueError(
+                f"Logo badge {badge} would overlap the text/band {m}; brand rules forbid overlapping copy"
+            )
     out = img.convert("RGBA")
     ImageDraw.Draw(out).rounded_rectangle(badge, radius=BADGE_RADIUS, fill="#ffffff")
     out.alpha_composite(logo, (badge[0] + pad, badge[1] + pad))
@@ -283,14 +271,14 @@ def main() -> None:
 
     written = 0
     for spec in SPECS:
-        img, marks_box = render(spec, font_path)
+        img, marks = render(spec, font_path)
         out = HERE / f"{spec.name}.png"
         img.save(out, optimize=True)
         written += 1
         logger.info("Wrote %s", out.relative_to(HERE.parent))
         if logo is not None:
             out_logo = WITH_LOGO_DIR / f"{spec.name}.png"
-            add_logo_badge(img, logo, marks_box).save(out_logo, optimize=True)
+            add_logo_badge(img, logo, marks).save(out_logo, optimize=True)
             written += 1
             logger.info("Wrote %s", out_logo.relative_to(HERE.parent))
 

@@ -8,7 +8,7 @@ top band so it stays visible above your head; the center and lower area is left 
 | `green.png` | Minimum time reached (plain green) |
 | `yellow.png` | Midpoint / warning (plain yellow) |
 | `red.png` | Maximum time reached (plain red) |
-| `overtime.png` | Past the grace period (black, yellow "OVER TIME" on a red highlight) |
+| `overtime.png` | Past the grace period (black, stacked yellow "OVER / TIME" on red highlights at the left and right edges; center left clear) |
 
 ## Set one as your Zoom background
 

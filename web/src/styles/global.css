@@ -10,6 +10,10 @@
   --yellow: #f2c200;
   --red: #d7263d;
   --neutral: #3f3f46;
+  /* Timer-card colors, matching the club's cards and the Zoom backgrounds. */
+  --card-green: #06ff01;
+  --card-yellow: #e5ff00;
+  --card-red: #ff0000;
   --radius: 10px;
   color-scheme: light;
 }
@@ -100,9 +104,10 @@ header.top .meeting label { min-width: 160px; }
 .row-actions { display: flex; flex-direction: column; gap: 2px; }
 .row-actions button { padding: 0 6px; font-size: 0.75rem; line-height: 1.4; }
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--line); }
-.dot.phase-green { background: var(--green); }
-.dot.phase-yellow { background: var(--yellow); }
-.dot.phase-red, .dot.phase-end { background: var(--red); }
+.dot.phase-green { background: var(--card-green); }
+.dot.phase-yellow { background: var(--card-yellow); }
+.dot.phase-red { background: var(--card-red); }
+.dot.phase-end { background: #000; box-shadow: 0 0 0 2px var(--card-red); }
 
 .stage { display: grid; gap: 14px; min-width: 0; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); padding: 48px; text-align: center; }
@@ -112,14 +117,27 @@ header.top .meeting label { min-width: 160px; }
   background: var(--neutral); color: var(--fg);
   border-radius: var(--radius); padding: 18px 20px 20px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  transition: background-color 0.25s;
 }
-.big-timer.phase-green { background: var(--green); }
-.big-timer.phase-yellow { background: var(--yellow); --fg: #1a1a1a; }
-.big-timer.phase-red, .big-timer.phase-end { background: var(--red); }
-.big-timer.flash { animation: flash 1s steps(2, jump-none) infinite; }
-@keyframes flash { 50% { background: #7a0f1c; } }
-@media (prefers-reduced-motion: reduce) { .big-timer.flash { animation: none; outline: 8px solid #7a0f1c; outline-offset: -8px; } }
+.big-timer.phase-green { background: var(--card-green); --fg: #111; }
+.big-timer.phase-yellow { background: var(--card-yellow); --fg: #111; }
+.big-timer.phase-red { background: var(--card-red); }
+/* Past END: black, with the same OVER TIME badge as the Zoom background. No flashing. */
+.big-timer.phase-end { background: #000; }
+.overtime-badge {
+  /* Same card colors as zoom-backgrounds/overtime.png. */
+  color: var(--card-yellow);
+  background: var(--card-red);
+  border: 0.2em solid var(--card-yellow);
+  border-radius: 0.45em;
+  padding: 0.15em 0.6em;
+  font-family: "Arial Black", "Arial", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.06em #000;
+  paint-order: stroke fill;
+  margin: 6px 0 4px;
+}
 .bt-head { display: flex; gap: 10px; align-items: baseline; font-size: 1.1rem; }
 .bt-name { font-weight: 700; }
 .bt-type { opacity: 0.8; }
@@ -132,6 +150,7 @@ header.top .meeting label { min-width: 160px; }
 .big-timer.presenting { position: fixed; inset: 0; z-index: 50; border-radius: 0; justify-content: center; }
 .big-timer.presenting .bt-display { font-size: min(38vw, 70vh); }
 .big-timer.presenting .bt-phase { font-size: 3rem; }
+.big-timer.presenting .overtime-badge { font-size: 5rem; }
 .big-timer.presenting .bt-head { font-size: 2rem; }
 .big-timer.presenting .bt-controls { opacity: 0.25; transition: opacity 0.2s; }
 .big-timer.presenting .bt-controls:hover { opacity: 1; }
@@ -142,10 +161,10 @@ header.top .meeting label { min-width: 160px; }
 .limit > label::before {
   content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;
 }
-.limit-green > label::before { background: var(--green); }
-.limit-yellow > label::before { background: var(--yellow); }
-.limit-red > label::before { background: var(--red); }
-.limit-end > label::before { background: #7a0f1c; }
+.limit-green > label::before { background: var(--card-green); }
+.limit-yellow > label::before { background: var(--card-yellow); }
+.limit-red > label::before { background: var(--card-red); }
+.limit-end > label::before { background: #000; box-shadow: 0 0 0 1px var(--card-red); }
 
 .table-wrap { overflow-x: auto; margin-top: 10px; }
 table { border-collapse: collapse; width: 100%; }

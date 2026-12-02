@@ -53,8 +53,12 @@ test('timing flow: colors change at each mark and the summary records the time',
 
   await page.clock.runFor('00:30');
   await expect(timer(page)).toHaveAttribute('data-phase', 'end');
-  await expect(timer(page)).toHaveClass(/flash/);
-  await expect(phaseLabel(page)).toHaveText('PAST END');
+  await expect(timer(page)).not.toHaveClass(/flash/);
+  await expect(phaseLabel(page)).toHaveText('OVER TIME');
+  await expect(phaseLabel(page)).toHaveClass(/overtime-badge/);
+  // Past END: black screen, no animation.
+  expect(await timer(page).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(0, 0, 0)');
+  expect(await timer(page).evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
 
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await page.getByRole('tab', { name: 'Summary' }).click();

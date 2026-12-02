@@ -89,10 +89,10 @@ SPECS = [
         "overtime",
         "OVER\nTIME",
         "#000000",
-        "#f2c200",
+        "#e5ff00",
         stroke="#000000",
-        band="#d7263d",
-        band_edge="#f2c200",
+        band="#ff0000",
+        band_edge="#e5ff00",
         # Stacked OVER/TIME on both sides, below the logo badge; the center stays clear for the speaker.
         centers=((290, 650), (WIDTH - 290, 650)),
         max_box=(500, 470),

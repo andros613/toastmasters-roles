@@ -128,9 +128,9 @@ speakers:                      # optional; the agenda
 - **Speaker editor** (selected speaker): name, preset dropdown (choosing one fills the four limits), and four
   `m:ss` inputs for green/yellow/red/END. Editing a limit sets the preset to "custom". Invalid input is marked and not
   saved, and the field shows the reason.
-- **Big timer.** `m:ss` in a very large font. The background is neutral, then green, yellow and red. Past END it
-  stays red and flashes (with no flashing when `prefers-reduced-motion` is set), and a phase label (e.g. "RED") is
-  always shown. There are Start/Stop and Reset buttons. **Present** goes fullscreen with only the timer showing.
+- **Big timer.** `m:ss` in a very large font. The background is neutral, then the club's card colors: green #06ff01,
+  yellow #e5ff00, red #ff0000. Past END it turns black with a red/yellow "OVER TIME" badge and does not flash (changed
+  2026-12-02 at the user's request). A phase label (e.g. "RED") is always shown. There are Start/Stop and Reset buttons. **Present** goes fullscreen with only the timer showing.
   The Space key toggles Start/Stop when focus is not in a text field.
 - **Notes** textarea for the selected speaker. It autosaves.
 - **Summary** tab: a table with #, Speaker, Type, Time, Status ‖ Green, Yellow, Red, END (heavy divider before

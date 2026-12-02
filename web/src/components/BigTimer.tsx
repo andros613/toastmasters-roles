@@ -8,7 +8,7 @@ export const PHASE_LABEL: Record<Phase, string> = {
   green: 'GREEN',
   yellow: 'YELLOW',
   red: 'RED',
-  end: 'PAST END',
+  end: 'OVER TIME',
 };
 
 interface Props {
@@ -58,7 +58,7 @@ export function BigTimer({ speaker, presetLabel, now, onStart, onStop, onReset }
       ref={ref}
       data-testid="big-timer"
       data-phase={phase}
-      className={`big-timer phase-${phase}${phase === 'end' ? ' flash' : ''}${presenting ? ' presenting' : ''}`}
+      className={`big-timer phase-${phase}${presenting ? ' presenting' : ''}`}
     >
       <div className="bt-head">
         <span className="bt-name">{speaker.name}</span>
@@ -67,7 +67,7 @@ export function BigTimer({ speaker, presetLabel, now, onStart, onStop, onReset }
       <div className="bt-display" data-testid="timer-display" aria-live="off">
         {formatDuration(sec)}
       </div>
-      <div className="bt-phase" data-testid="phase-label">
+      <div className={`bt-phase${phase === 'end' ? ' overtime-badge' : ''}`} data-testid="phase-label">
         {PHASE_LABEL[phase]}
       </div>
       <div className="bt-controls">

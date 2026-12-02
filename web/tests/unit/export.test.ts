@@ -35,7 +35,7 @@ describe('toMarkdown', () => {
     s = reducer(s, { type: 'addSpeaker', id: 'x', name: 'Two\nLines | Pipe' });
     const md = toMarkdown(s, NOW);
     const row = md.split('\n').find((l) => l.startsWith('| 1 |'))!;
-    expect(row).toBe('| 1 | Two Lines \\| Pipe | Prepared speech | 5:00 | 6:00 | 7:00 | 7:30 | 0:00 | Not started |');
+    expect(row).toBe('| 1 | Two Lines \\| Pipe | Prepared speech | 0:00 | Not started | 5:00 | 6:00 | 7:00 | 7:30 |');
     expect(md).toContain('### 1. Two Lines | Pipe');
   });
 

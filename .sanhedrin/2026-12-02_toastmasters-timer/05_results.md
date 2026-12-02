@@ -10,6 +10,7 @@
 | 6 | `astro preview --ignore-lock` | 101/101 | 3/8: inexact locators ("Start" ⊂ "Clear & start…"); Preset select's name contained "Prepa**red**"; YAML test checked rows on the Config tab | 0 errors | ❌ |
 | 7 | Explicit `<label for>` on editor fields (a11y fix); exact locators; YAML test switches to the Timer tab | 101/101 | 7/8: Notes textarea inside its label had its value in its accessible name | 0 errors | ❌ |
 | 8 | Explicit labels for Notes and Config YAML | **101/101** | **8/8** | **0 errors** | ✅ M4, M6 (local) |
+| 9 | Summary column order → #, Speaker, Type, Time, Status ‖ G/Y/R/END (user request); golden updated first | 101/101 | 9/9 (incl. screenshot run) | 0 errors | ✅ |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

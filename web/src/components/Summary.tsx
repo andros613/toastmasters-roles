@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { downloadBlob, downloadText } from '../lib/browser';
-import { REPORT_HEADERS, reportFilename, reportRows, toMarkdown, toPdf } from '../lib/export';
+import { LIMITS_COL, REPORT_HEADERS, reportFilename, reportRows, toMarkdown, toPdf } from '../lib/export';
 import { STATUS_LABEL } from '../lib/limits';
 import type { Session } from '../lib/session';
 
@@ -42,8 +42,10 @@ export function Summary({ session, now }: { session: Session; now: number }) {
         <table>
           <thead>
             <tr>
-              {REPORT_HEADERS.map((h) => (
-                <th key={h}>{h}</th>
+              {REPORT_HEADERS.map((h, i) => (
+                <th key={h} className={i === LIMITS_COL ? 'sep' : undefined}>
+                  {h}
+                </th>
               ))}
             </tr>
           </thead>
@@ -60,15 +62,15 @@ export function Summary({ session, now }: { session: Session; now: number }) {
                 <td>{r.index}</td>
                 <td>{r.name}</td>
                 <td>{r.type}</td>
-                {r.limits.map((l, i) => (
-                  <td key={i} className="num">
-                    {l}
-                  </td>
-                ))}
                 <td className="num">{r.time}</td>
                 <td>
                   <span className={`status status-${r.status}`}>{STATUS_LABEL[r.status]}</span>
                 </td>
+                {r.limits.map((l, i) => (
+                  <td key={i} className={i === 0 ? 'num sep' : 'num'}>
+                    {l}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>

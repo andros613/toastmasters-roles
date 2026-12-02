@@ -2,12 +2,12 @@
 
 **Date:** 2026-12-02
 
-| # | Speaker | Type | Green | Yellow | Red | END | Time | Status |
+| # | Speaker | Type | Time | Status | Green | Yellow | Red | END |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Jane Doe | Prepared speech | 5:00 | 6:00 | 7:00 | 7:30 | 6:12 | On time |
-| 2 | Bob \| Smith | Table topics | 1:00 | 1:30 | 2:00 | 2:30 | 2:15 | Over |
-| 3 | Guest | Custom | 2:00 | 2:30 | 3:00 | 3:20 | 0:50 (running) | Under |
-| 4 | Zed | Ice Breaker | 4:00 | 5:00 | 6:00 | 6:30 | 0:00 | Not started |
+| 1 | Jane Doe | Prepared speech | 6:12 | On time | 5:00 | 6:00 | 7:00 | 7:30 |
+| 2 | Bob \| Smith | Table topics | 2:15 | Over | 1:00 | 1:30 | 2:00 | 2:30 |
+| 3 | Guest | Custom | 0:50 (running) | Under | 2:00 | 2:30 | 3:00 | 3:20 |
+| 4 | Zed | Ice Breaker | 0:00 | Not started | 4:00 | 5:00 | 6:00 | 6:30 |
 
 ## Notes
 

@@ -131,7 +131,8 @@ speakers:                      # optional; the agenda
   always shown. There are Start/Stop and Reset buttons. **Present** goes fullscreen with only the timer showing.
   The Space key toggles Start/Stop when focus is not in a text field.
 - **Notes** textarea for the selected speaker. It autosaves.
-- **Summary** tab: a table with #, name, type, G/Y/R/END, actual time and status. Buttons: **Export Markdown** and
+- **Summary** tab: a table with #, Speaker, Type, Time, Status ‖ Green, Yellow, Red, END (heavy divider before
+  the limits in the UI and PDF; changed 2026-12-02 at the user's request). Buttons: **Export Markdown** and
   **Export PDF**.
 - **Header.** Meeting title and date (editable) and **Clear & start new meeting**. Clear opens an in-page
   `<dialog>`: "This deletes all speakers, times and notes. This cannot be undone." Confirm/Cancel. After a confirm,

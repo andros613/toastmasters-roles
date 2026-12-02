@@ -28,7 +28,10 @@ export function reportRows(s: Session, now: number): ReportRow[] {
   });
 }
 
-export const REPORT_HEADERS = ['#', 'Speaker', 'Type', 'Green', 'Yellow', 'Red', 'END', 'Time', 'Status'];
+export const REPORT_HEADERS = ['#', 'Speaker', 'Type', 'Time', 'Status', 'Green', 'Yellow', 'Red', 'END'];
+/** Index of the first limit column; a divider is drawn before it in the UI and PDF. */
+export const LIMITS_COL = 5;
+const STATUS_COL = 4;
 
 const oneLine = (t: string) => t.replace(/\r?\n/g, ' ');
 const cell = (t: string) => oneLine(t).replace(/\|/g, '\\|');
@@ -46,7 +49,7 @@ export function toMarkdown(s: Session, now: number): string {
   const out: string[] = [`# ${reportTitle(s)}`, '', `**Date:** ${s.meeting.date}`, ''];
   out.push(`| ${REPORT_HEADERS.join(' | ')} |`, `|${REPORT_HEADERS.map(() => '---').join('|')}|`);
   for (const r of rows) {
-    const cells = [String(r.index), r.name, r.type, ...r.limits, r.time, STATUS_LABEL[r.status]];
+    const cells = [String(r.index), r.name, r.type, r.time, STATUS_LABEL[r.status], ...r.limits];
     out.push(`| ${cells.map(cell).join(' | ')} |`);
   }
   out.push('', '## Notes');
@@ -79,12 +82,19 @@ export async function toPdf(s: Session, now: number): Promise<Blob> {
     startY: margin + 40,
     margin: { left: margin, right: margin },
     head: [REPORT_HEADERS],
-    body: rows.map((r) => [String(r.index), oneLine(r.name), r.type, ...r.limits, r.time, STATUS_LABEL[r.status]]),
+    body: rows.map((r) => [String(r.index), oneLine(r.name), r.type, r.time, STATUS_LABEL[r.status], ...r.limits]),
     styles: { fontSize: 9 },
     headStyles: { fillColor: [60, 60, 60] },
     didParseCell: (data) => {
-      if (data.section === 'body' && data.column.index === REPORT_HEADERS.length - 1) {
+      if (data.section === 'body' && data.column.index === STATUS_COL) {
         data.cell.styles.fillColor = STATUS_FILL[rows[data.row.index].status];
+      }
+    },
+    didDrawCell: (data) => {
+      // Heavy divider between the results and the green/yellow/red/END limits.
+      if (data.column.index === LIMITS_COL) {
+        doc.setDrawColor(40, 40, 40).setLineWidth(2);
+        doc.line(data.cell.x, data.cell.y, data.cell.x, data.cell.y + data.cell.height);
       }
     },
   });

@@ -15,11 +15,11 @@
 | 11 | Default setup for new meetings: built-in Club meeting on first visit and Clear; saved custom or empty default in Config (user request); tests first | 119/119 | 11/11 | 0 errors | ✅ |
 | 12 | Card colors #06ff01/#e5ff00/#ff0000 on the website and Zoom images; past END = black with OVER TIME badge, no flashing (user request); e2e expectations updated first | 119/119 | 11/11 | 0 errors | ✅ |
 | 13 | Agenda: soft G/Y/R chips per speaker row, type hidden when it repeats the name; 3 table topics slots in club YAML; sticky Speakers header + (verified the test fails without it); fixed row overflow found in screenshot, with a layout test (user requests) | 119/119 | 14/14 | 0 errors | ✅ |
+| 14 | Go live: repo public, Pages via Actions; CI test + deploy green (run 46998937601); live page, schema and favicon 200; live browser smoke test passes | 119/119 | 14/14 + live smoke | 0 errors | ✅ DONE |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.
 
 Spec deviations: Astro 7 (spec said 6; 7 is current). TypeScript 6 (pinned by @astrojs/check's peer range).
 
-Remaining: create the GitHub repo + push (needs approval), verify the live URL + schema URL return 200, and manual
-checks (Present mode in Safari; VS Code YAML modeline).
+Remaining manual checks: Present mode in Safari; VS Code YAML modeline autocomplete.

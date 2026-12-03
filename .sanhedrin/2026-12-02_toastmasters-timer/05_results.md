@@ -24,6 +24,7 @@
 | 20 | Ad-hoc tab: standalone timer in memory only (never stored, summarized or exported), NOT SAVED banner + tag (also in Present) + dashed border, preset/limit editor, only one timer runs at a time, leave-page warning while it has time (user request); tests first | 126/126 | 23/23 | 0 errors | ✅ (local) |
 | 21 | Preset dropdown options show their times, e.g. "Evaluation [2:00 \| 2:30 \| 3:00]" (Timer and Ad-hoc; user request); test first | 126/126 | 24/24 | 0 errors | ✅ (local) |
 | 22 | Tabs: the running timer's time in a phase-colored pill on the other tab (Ad-hoc and Timer) instead of a dot (user request); tests first | 126/126 | 24/24 | 0 errors | ✅ (local) |
+| 23 | Preset dropdown format: "Evaluation ( 2:00 \| 2:30 \| 3:00 )" (user request); test first | 126/126 | 24/24 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

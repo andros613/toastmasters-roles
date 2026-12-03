@@ -182,9 +182,9 @@ function updateSpeaker(s: DkState, id: string, fn: (sp: DkSpeaker) => DkSpeaker)
   return { ...s, speakers };
 }
 
-function addToCount(sp: DkSpeaker, target: string, delta: 1 | -1): DkSpeaker {
+function addToCount(s: DkState, sp: DkSpeaker, target: string, delta: 1 | -1): DkSpeaker {
   const next = countOf(sp, target) + delta;
-  if (next < 0) throw new Error(`"${sp.name || 'This speaker'}" count is already 0`);
+  if (next < 0) throw new Error(`"${targetLabel(s, target)}" for ${sp.name || 'this speaker'} is already 0`);
   if (target === WOD_TARGET) return { ...sp, wod: next };
   const counts = { ...sp.counts };
   if (next === 0) delete counts[target];
@@ -259,18 +259,18 @@ export function dkReducer(s: DkState, a: DkAction): DkState {
       return { ...s, activeSpeakerId: a.id };
     case 'tap': {
       checkTarget(s, a.target);
-      const next = updateSpeaker(s, a.id, (sp) => addToCount(sp, a.target, 1));
+      const next = updateSpeaker(s, a.id, (sp) => addToCount(s, sp, a.target, 1));
       return { ...next, taps: [...s.taps, { speakerId: a.id, target: a.target }] };
     }
     case 'untap': {
       checkTarget(s, a.target);
-      const next = updateSpeaker(s, a.id, (sp) => addToCount(sp, a.target, -1));
+      const next = updateSpeaker(s, a.id, (sp) => addToCount(s, sp, a.target, -1));
       return { ...next, taps: dropLastTap(s.taps, (t) => t.speakerId === a.id && t.target === a.target) };
     }
     case 'undo': {
       const t = lastTap(s, a.id);
       if (!t) throw new Error(`Nothing to undo for "${s.speakers[speakerIndex(s, a.id)].name}"`);
-      const next = updateSpeaker(s, a.id, (sp) => addToCount(sp, t.target, -1));
+      const next = updateSpeaker(s, a.id, (sp) => addToCount(s, sp, t.target, -1));
       return { ...next, taps: dropLastTap(s.taps, (x) => x === t) };
     }
     case 'addWord': {

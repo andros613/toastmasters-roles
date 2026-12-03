@@ -327,3 +327,29 @@ test('reset asks for confirmation; Cancel keeps the time', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Reset time' }).click();
   await expect(display(page)).toHaveText('0:00');
 });
+
+test('summary table: a drop-down arrow on each row expands that speaker\'s notes', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Ann');
+  await page.getByLabel('Notes', { exact: true }).fill('Great eye contact\nWatch the ums');
+  await addSpeaker(page, 'Ben');
+  await page.getByRole('tab', { name: 'Summary' }).click();
+
+  const toggle = page.getByRole('button', { name: 'Show notes for Ann' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+  await toggle.click();
+  await expect(page.getByRole('button', { name: 'Hide notes for Ann' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('row-notes')).toHaveText('Great eye contact\nWatch the ums');
+  await page.getByRole('button', { name: 'Hide notes for Ann' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+
+  // Rows without notes have no arrow.
+  await expect(page.getByRole('button', { name: /notes for Ben/ })).toHaveCount(0);
+
+  // Expand all / collapse all.
+  await page.getByRole('button', { name: 'Expand all notes' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Collapse all notes' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+});

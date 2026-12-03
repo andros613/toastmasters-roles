@@ -19,6 +19,7 @@
   --soft-yellow: #f2e86b;
   --soft-red: #ec7f66;
   --radius: 10px;
+  --tint: #eef2fb;
   color-scheme: light;
 }
 
@@ -29,6 +30,7 @@
     --ink: #ececf1;
     --muted: #9a9aa6;
     --line: #2e2e36;
+    --tint: #1f2533;
     --accent: #7aa2ff;
     --danger: #ff6b5e;
     --neutral: #2a2a31;
@@ -205,6 +207,13 @@ th:nth-last-child(-n+4) { color: var(--muted); font-weight: 600; }
 .status-on-time { background: color-mix(in srgb, var(--green) 25%, transparent); }
 .status-over { background: color-mix(in srgb, var(--yellow) 40%, transparent); }
 .status-past-end { background: color-mix(in srgb, var(--red) 30%, transparent); }
+.expand-col { width: 1%; padding-right: 0; }
+.expand { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); border-color: var(--accent); }
+.expand:disabled { opacity: 0.3; }
+.caret { display: block; }
+.caret.open { transform: rotate(90deg); }
+tr.expanded td { border-bottom-color: transparent; background: var(--tint); }
+tr.row-notes td { background: var(--tint); padding-top: 0; padding-bottom: 12px; color: var(--ink); white-space: pre-wrap; }
 .summary-notes h4 { margin: 12px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .summary-notes .note-time { font-variant-numeric: tabular-nums; font-weight: 600; }
 

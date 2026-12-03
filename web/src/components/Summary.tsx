@@ -85,6 +85,8 @@ export function Summary({ session, now }: { session: Session; now: number }) {
               <div key={r.index}>
                 <h4>
                   {r.index}. {r.name}
+                  <span className="note-time num" data-testid="note-time">{r.time}</span>
+                  <span className={`status status-${r.status}`}>{STATUS_LABEL[r.status]}</span>
                 </h4>
                 <p className="pre">{r.notes}</p>
               </div>

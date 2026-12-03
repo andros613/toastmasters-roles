@@ -141,6 +141,11 @@ test('exports: Markdown and PDF download with the right content', async ({ page 
   await page.getByLabel('Notes', { exact: true }).fill('Nice gestures');
   await page.getByRole('tab', { name: 'Summary' }).click();
 
+  // Notes list each person's time and status next to their name.
+  const noteHead = page.locator('.summary-notes h4');
+  await expect(noteHead).toHaveText(['1. Jane0:00Not started']);
+  await expect(noteHead.getByTestId('note-time')).toHaveText('0:00');
+
   const [md] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Markdown' }).click()]);
   expect(md.suggestedFilename()).toBe('toastmasters-timer_2026-12-02.md');
   const mdText = readFileSync(await md.path(), 'utf8');

@@ -11,19 +11,19 @@
 
 ## Notes
 
-### 1. Jane Doe
+### 1. Jane Doe — 6:12 · On time
 
 Great opening.
 Watch the ums.
 
-### 2. Bob | Smith
+### 2. Bob | Smith — 2:15 · Over
 
 _No notes._
 
-### 3. Guest
+### 3. Guest — 0:50 (running) · Under
 
 _No notes._
 
-### 4. Zed
+### 4. Zed — 0:00 · Not started
 
 _No notes._

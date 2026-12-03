@@ -205,7 +205,8 @@ th:nth-last-child(-n+4) { color: var(--muted); font-weight: 600; }
 .status-on-time { background: color-mix(in srgb, var(--green) 25%, transparent); }
 .status-over { background: color-mix(in srgb, var(--yellow) 40%, transparent); }
 .status-past-end { background: color-mix(in srgb, var(--red) 30%, transparent); }
-.summary-notes h4 { margin: 12px 0 2px; }
+.summary-notes h4 { margin: 12px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.summary-notes .note-time { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 dialog.confirm { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); max-width: 420px; padding: 20px; }
 dialog.confirm::backdrop { background: rgba(0, 0, 0, 0.45); }

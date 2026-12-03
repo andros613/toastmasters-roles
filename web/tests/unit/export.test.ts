@@ -61,4 +61,10 @@ describe('toPdf', () => {
       expect(text).toContain(name);
     }
   });
+
+  it('shows each speaker\'s time and status next to their name in the Notes section', async () => {
+    const text = await (await toPdf(fixture(), NOW)).text();
+    expect(text).toMatch(/1\. Jane Doe .{1,3}6:12 .{1,3}On time/);
+    expect(text).toMatch(/4\. Zed .{1,3}0:00 .{1,3}Not started/);
+  });
 });

@@ -36,6 +36,11 @@ const STATUS_COL = 4;
 const oneLine = (t: string) => t.replace(/\r?\n/g, ' ');
 const cell = (t: string) => oneLine(t).replace(/\|/g, '\\|');
 
+/** "1. Jane — 6:12 · On time": the Notes heading, so each person's time sits next to their notes. */
+export function noteHeading(r: ReportRow): string {
+  return `${r.index}. ${oneLine(r.name)} — ${r.time} · ${STATUS_LABEL[r.status]}`;
+}
+
 export function reportTitle(s: Session): string {
   return s.meeting.title.trim() ? `Timer report: ${s.meeting.title.trim()}` : 'Timer report';
 }
@@ -54,7 +59,7 @@ export function toMarkdown(s: Session, now: number): string {
   }
   out.push('', '## Notes');
   for (const r of rows) {
-    out.push('', `### ${r.index}. ${oneLine(r.name)}`, '', r.notes.trim() ? r.notes.trim() : '_No notes._');
+    out.push('', `### ${noteHeading(r)}`, '', r.notes.trim() ? r.notes.trim() : '_No notes._');
   }
   return out.join('\n') + '\n';
 }
@@ -113,7 +118,7 @@ export async function toPdf(s: Session, now: number): Promise<Blob> {
   y += 22;
   for (const r of rows) {
     ensure(36);
-    doc.setFont('helvetica', 'bold').setFontSize(11).text(`${r.index}. ${oneLine(r.name)}`, margin, y);
+    doc.setFont('helvetica', 'bold').setFontSize(11).text(noteHeading(r), margin, y);
     y += 16;
     doc.setFont('helvetica', 'normal').setFontSize(10);
     const lines: string[] = doc.splitTextToSize(r.notes.trim() || 'No notes.', width);

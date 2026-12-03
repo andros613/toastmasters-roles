@@ -202,16 +202,19 @@ test('table topics: + under the last table topics speaker inserts more in place'
   await page.getByRole('button', { name: 'Apply' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
 
-  await page.getByTestId('speaker-row').filter({ hasText: 'Table topics 3' }).getByRole('button').first().click();
+  await page.getByTestId('speaker-row').filter({ hasText: 'Table Topics: Speaker 3' }).getByRole('button').first().click();
   await page.getByRole('button', { name: 'Add speaker' }).click();
+  await expect(page.getByLabel('Speaker name', { exact: true })).toHaveValue('Table Topics: Speaker 4');
+  // The type line is hidden when the name already starts with it.
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Table Topics: Speaker 1' }).locator('.type')).toHaveCount(0);
   await page.getByLabel('Speaker name', { exact: true }).fill('Alice');
   await page.getByRole('button', { name: 'Add speaker' }).click();
   await page.getByLabel('Speaker name', { exact: true }).fill('Ben');
 
   const names = await page.getByTestId('speaker-row').locator('.name').allTextContents();
-  expect(names.slice(7, 13)).toEqual(['Table Topics Master', 'Table topics 1', 'Table topics 2', 'Table topics 3', 'Alice', 'Ben']);
+  expect(names.slice(7, 13)).toEqual(['Table Topics Master', 'Table Topics: Speaker 1', 'Table Topics: Speaker 2', 'Table Topics: Speaker 3', 'Alice', 'Ben']);
   expect(names[13]).toBe('Evaluator 1');
-  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Ben' })).toContainText('Table topics');
+  await expect(page.getByTestId('speaker-row').filter({ hasText: 'Ben' })).toContainText('Table Topics');
 });
 
 test('default setup: a first visit starts with the club meeting', async ({ page }) => {
@@ -258,7 +261,7 @@ test('default setup: custom default, empty default, and back to the club meeting
 
 test('agenda: each speaker row shows green/yellow/red chips; type hidden when it repeats the name', async ({ page }) => {
   await open(page, { empty: false });
-  const sp1 = page.getByTestId('speaker-row').filter({ hasText: 'Speaker 1' });
+  const sp1 = page.getByTestId('speaker-row').filter({ hasText: /^Speaker 1/ });
   await expect(sp1.getByTestId('limit-chip')).toHaveText(['4:00', '5:00', '6:00']);
   await expect(sp1.locator('.chip-green')).toHaveText('4:00');
   await expect(sp1.locator('.chip-red')).toHaveText('6:00');

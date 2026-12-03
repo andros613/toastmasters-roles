@@ -191,7 +191,7 @@ describe('reducer: add after the selected speaker', () => {
     let s = clubLike();
     s = reducer(s, { type: 'addSpeaker', id: 't1', after: 'm' });
     s = reducer(s, { type: 'addSpeaker', id: 't2', after: 't1' });
-    expect(s.speakers.slice(1, 3).map((x) => x.name)).toEqual(['Table topics 1', 'Table topics 2']);
+    expect(s.speakers.slice(1, 3).map((x) => x.name)).toEqual(['Table Topics: Speaker 1', 'Table Topics: Speaker 2']);
   });
 
   it('copies custom limits from a custom speaker above', () => {

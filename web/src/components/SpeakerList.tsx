@@ -40,7 +40,7 @@ export function SpeakerList({ session, now, onSelect, onAdd, onMove, onDelete }:
                 <span className="who">
                   <span className="name">{sp.name || '(no name)'}</span>
                   <span className="meta">
-                    {type.trim().toLowerCase() !== sp.name.trim().toLowerCase() && <span className="type">{type}</span>}
+                    {!sp.name.trim().toLowerCase().startsWith(type.trim().toLowerCase()) && <span className="type">{type}</span>}
                     <span className="chips" aria-label={`Green ${formatDuration(sp.limits.green)}, yellow ${formatDuration(sp.limits.yellow)}, red ${formatDuration(sp.limits.red)}`}>
                       {(['green', 'yellow', 'red'] as const).map((k) => (
                         <span key={k} className={`chip chip-${k}`} data-testid="limit-chip">

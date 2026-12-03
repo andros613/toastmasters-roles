@@ -171,14 +171,14 @@ describe('club-meeting example and preset `next`', () => {
     const c = parseConfigYaml(CLUB);
     expect(c.speakers.map((x) => x.name)).toEqual([
       'Toastmaster', 'Timer', 'Grammarian / Distractions Keeper', 'Toastie Tip', 'Speaker 1', 'Speaker 2', 'Speaker 3',
-      'Table Topics Master', 'Table topics 1', 'Table topics 2', 'Table topics 3', 'Evaluator 1', 'Evaluator 2', 'Evaluator 3', 'General Evaluator',
+      'Table Topics Master', 'Table Topics: Speaker 1', 'Table Topics: Speaker 2', 'Table Topics: Speaker 3', 'Evaluator 1', 'Evaluator 2', 'Evaluator 3', 'General Evaluator',
     ]);
     const by = Object.fromEntries(c.speakers.map((x) => [x.name, x.limits]));
     expect(by['Timer']).toEqual({ green: 30, yellow: 60, red: 90, end: 120 });
     expect(by['Speaker 1']).toEqual({ green: 240, yellow: 300, red: 360, end: 390 });
     expect(by['Speaker 2']).toEqual({ green: 300, yellow: 360, red: 420, end: 450 });
     expect(by['Table Topics Master']).toEqual({ green: 60, yellow: 90, red: 120, end: 150 });
-    expect(by['Table topics 3']).toEqual({ green: 60, yellow: 90, red: 120, end: 150 });
+    expect(by['Table Topics: Speaker 3']).toEqual({ green: 60, yellow: 90, red: 120, end: 150 });
     expect(by['General Evaluator']).toEqual({ green: 120, yellow: 150, red: 180, end: 210 });
     expect(c.presets.find((p) => p.id === 'table-topics-master')?.next).toBe('table-topics');
   });

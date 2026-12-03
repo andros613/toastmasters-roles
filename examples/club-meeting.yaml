@@ -3,9 +3,9 @@
 # Club meeting agenda. Load it via Config → Import file… (or paste and Apply), then type each
 # person's name over the role name on the day. Theme and Location are not timed, so they're left out.
 #
-# Three table topics slots are included. For more, select the last table topics speaker and press +
-# once per extra participant: each is inserted below the selected speaker with Table topics timing
-# (1:00 / 1:30 / 2:00). Pressing + under the Table Topics Master also gives table topics timing,
+# Three Table Topics slots are included. For more, select the last Table Topics speaker and press +
+# once per extra participant: each is inserted below the selected speaker with Table Topics timing
+# (1:00 / 1:30 / 2:00). Pressing + under the Table Topics Master also gives Table Topics timing,
 # because the table-topics-master preset says `next: table-topics`.
 #
 # END defaults to red + 30 seconds.
@@ -29,9 +29,9 @@ speakers:
   - { name: Speaker 2, preset: prepared }
   - { name: Speaker 3, preset: prepared }
   - { name: Table Topics Master, preset: table-topics-master }
-  - { name: Table topics 1, preset: table-topics }
-  - { name: Table topics 2, preset: table-topics }
-  - { name: Table topics 3, preset: table-topics }
+  - { name: 'Table Topics: Speaker 1', preset: table-topics }
+  - { name: 'Table Topics: Speaker 2', preset: table-topics }
+  - { name: 'Table Topics: Speaker 3', preset: table-topics }
   - { name: Evaluator 1, preset: evaluation }
   - { name: Evaluator 2, preset: evaluation }
   - { name: Evaluator 3, preset: evaluation }

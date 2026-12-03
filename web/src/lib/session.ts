@@ -4,7 +4,7 @@
  * The reducer throws on invalid actions and never mutates its input.
  */
 import { validateLimits, type Limits } from './limits';
-import { BUILTIN_PRESETS, DEFAULT_END_GRACE, DEFAULT_PRESET_ID, clonePresets, type Preset } from './presets';
+import { BUILTIN_PRESETS, DEFAULT_END_GRACE, DEFAULT_PRESET_ID, TABLE_TOPICS_ID, clonePresets, type Preset } from './presets';
 
 export interface Segment {
   start: number;
@@ -140,9 +140,13 @@ export function reducer(s: Session, a: Action): Session {
         if (!presetId) throw new Error('No presets available to add a speaker with');
       }
       const preset = presetId === null ? undefined : findPreset(s, presetId);
-      const defaultName = preset
-        ? `${preset.label} ${s.speakers.filter((x) => x.presetId === preset.id).length + 1}`
-        : `Speaker ${s.speakers.length + 1}`;
+      const n = preset ? s.speakers.filter((x) => x.presetId === preset.id).length + 1 : s.speakers.length + 1;
+      // Table Topics participants are numbered speakers of one session: "Table Topics: Speaker 4".
+      const defaultName = !preset
+        ? `Speaker ${n}`
+        : preset.id === TABLE_TOPICS_ID
+          ? `${preset.label}: Speaker ${n}`
+          : `${preset.label} ${n}`;
       const speaker: Speaker = {
         id: a.id,
         name: a.name ?? defaultName,

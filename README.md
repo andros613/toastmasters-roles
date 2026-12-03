@@ -4,7 +4,7 @@ A big, color-coded speech timer for the Toastmasters **Timer** role.
 Live at **https://andros613.com/toastmasters-timer/**.
 
 - Add speakers on the fly: **+** inserts directly below the selected speaker with the same timing (or the preset's
-  `next`, e.g. Table Topics Master → Table topics). Each speaker has green / yellow / red / END marks.
+  `next`, e.g. Table Topics Master → Table Topics). Each speaker has green / yellow / red / END marks.
 - Full-width timer that turns green, yellow and red at each mark and flashes past END; **Present** goes fullscreen.
 - Start/Stop (or the Space key) records each speaker's time; Stop then Start adds to the same total.
 - Notes per speaker; **Summary** with under / on time / over / past END; export to **Markdown** or **PDF**.
@@ -21,7 +21,7 @@ Live at **https://andros613.com/toastmasters-timer/**.
 |---|---|---|---|---|
 | Ice Breaker | 4:00 | 5:00 | 6:00 | 6:30 |
 | Prepared speech | 5:00 | 6:00 | 7:00 | 7:30 |
-| Table topics | 1:00 | 1:30 | 2:00 | 2:30 |
+| Table Topics | 1:00 | 1:30 | 2:00 | 2:30 |
 | Evaluation | 2:00 | 2:30 | 3:00 | 3:30 |
 
 END defaults to red + 30 seconds (`endGrace` in the YAML).

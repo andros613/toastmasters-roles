@@ -12,13 +12,15 @@ interface Props {
   onRename: (name: string) => void;
   onPreset: (presetId: string) => void;
   onLimits: (limits: Limits) => void;
+  /** Hide the name field (the ad-hoc timer has no speaker). */
+  showName?: boolean;
 }
 
 type Drafts = Record<LimitKey, string>;
 const toDrafts = (l: Limits): Drafts =>
   Object.fromEntries(LIMIT_KEYS.map((k) => [k, formatDuration(l[k])])) as Drafts;
 
-export function SpeakerEditor({ speaker, presets, onRename, onPreset, onLimits }: Props) {
+export function SpeakerEditor({ speaker, presets, onRename, onPreset, onLimits, showName = true }: Props) {
   const [drafts, setDrafts] = useState<Drafts>(() => toDrafts(speaker.limits));
   const [error, setError] = useState<{ field: LimitKey | null; message: string } | null>(null);
   const uid = useId();
@@ -59,10 +61,12 @@ export function SpeakerEditor({ speaker, presets, onRename, onPreset, onLimits }
   return (
     <section className="editor" aria-label="Speaker settings">
       <div className="row wrap">
-        <div className="field grow">
-          <label htmlFor={`${uid}-name`}>Speaker name</label>
-          <input id={`${uid}-name`} value={speaker.name} onChange={(e) => onRename(e.target.value)} />
-        </div>
+        {showName && (
+          <div className="field grow">
+            <label htmlFor={`${uid}-name`}>Speaker name</label>
+            <input id={`${uid}-name`} value={speaker.name} onChange={(e) => onRename(e.target.value)} />
+          </div>
+        )}
         <div className="field">
           <label htmlFor={`${uid}-preset`}>Preset</label>
           <select id={`${uid}-preset`} value={speaker.presetId ?? ''} onChange={(e) => e.target.value && onPreset(e.target.value)}>

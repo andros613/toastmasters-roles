@@ -18,9 +18,11 @@ interface Props {
   onStart: () => void;
   onStop: () => void;
   onReset: () => void;
+  /** Ad-hoc mode: marked NOT SAVED (also in Present mode) and drawn with a dashed border. */
+  unsaved?: boolean;
 }
 
-export function BigTimer({ speaker, presetLabel, now, onStart, onStop, onReset }: Props) {
+export function BigTimer({ speaker, presetLabel, now, onStart, onStop, onReset, unsaved = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [presenting, setPresenting] = useState(false);
   const sec = elapsedSec(speaker, now);
@@ -58,11 +60,12 @@ export function BigTimer({ speaker, presetLabel, now, onStart, onStop, onReset }
       ref={ref}
       data-testid="big-timer"
       data-phase={phase}
-      className={`big-timer phase-${phase}${presenting ? ' presenting' : ''}`}
+      className={`big-timer phase-${phase}${presenting ? ' presenting' : ''}${unsaved ? ' unsaved' : ''}`}
     >
       <div className="bt-head">
         <span className="bt-name">{speaker.name}</span>
         <span className="bt-type">{presetLabel}</span>
+        {unsaved && <span className="unsaved-tag">NOT SAVED</span>}
       </div>
       <div className="bt-display" data-testid="timer-display" aria-live="off">
         {formatDuration(sec)}

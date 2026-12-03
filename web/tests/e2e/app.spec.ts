@@ -426,3 +426,54 @@ test('timer page: "Download Zoom backgrounds" gives a zip of the four logo-free 
     'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme',
   );
 });
+
+test('ad-hoc timer: clearly NOT SAVED, never in the meeting, summary, exports or storage', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Ann');
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await expect(page.getByTestId('adhoc-warning')).toContainText('NOT SAVED');
+  await expect(timer(page)).toContainText('NOT SAVED');
+  await expect(page.locator('footer')).toContainText('The ad-hoc timer is not saved');
+
+  await page.getByLabel('Preset', { exact: true }).selectOption('table-topics');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor(61_000);
+  await expect(display(page)).toHaveText('1:01');
+  await expect(timer(page)).toHaveAttribute('data-phase', 'green');
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+
+  // Not in storage, not in the summary or the Markdown export.
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(stored).not.toMatch(/ad-?hoc/i);
+  await page.getByRole('tab', { name: 'Summary' }).click();
+  await expect(page.locator('.summary tbody tr')).toHaveCount(1);
+  const [md] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Markdown' }).click()]);
+  expect(readFileSync(await md.path(), 'utf8')).not.toMatch(/ad-?hoc|1:01/i);
+
+  // Switching tabs keeps it while the page is open; reloading loses it.
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await expect(display(page)).toHaveText('1:01');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await expect(display(page)).toHaveText('0:00');
+});
+
+test('ad-hoc timer: only one timer runs at a time', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Ann');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByTestId('app-error')).toContainText('Stop the meeting timer first');
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+
+  await page.getByRole('tab', { name: /Timer/ }).click();
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('tab', { name: /Ad-hoc/ })).toBeVisible();
+  await page.getByRole('tab', { name: /^Timer/ }).click();
+  await expect(page.getByRole('tab', { name: /Ad-hoc ●/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByTestId('app-error')).toContainText('Stop the ad-hoc timer first');
+});

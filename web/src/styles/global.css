@@ -147,6 +147,15 @@ header.top .meeting label { min-width: 160px; }
   .stage > .big-timer:not(.presenting) { position: sticky; top: 8px; z-index: 4; }
 }
 
+/* Ad-hoc timer: visibly different from the meeting timer, and marked NOT SAVED. */
+.adhoc { display: grid; gap: 14px; max-width: 900px; margin: 0 auto; }
+.adhoc-warning { border: 2px dashed var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--panel)); color: var(--ink); }
+.big-timer.unsaved { outline: 4px dashed var(--danger); outline-offset: -10px; }
+.unsaved-tag {
+  font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 6px;
+  background: var(--danger); color: #fff;
+}
+.big-timer.presenting .unsaved-tag { font-size: 1.4rem; }
 .zoom-downloads { margin: 0; font-size: 0.88rem; }
 .zoom-downloads a:first-child { font-weight: 600; }
 .stage { display: grid; gap: 14px; min-width: 0; }

@@ -6,6 +6,9 @@ import { describeTemplate } from './ConfigPanel';
 import { loadTemplate, startNewMeeting, templateYaml } from '../lib/template';
 import { formatDuration } from '../lib/time';
 import { BigTimer } from './BigTimer';
+import { AdHocPanel } from './AdHocPanel';
+import { newAdHoc, adHocStart, adHocStop, type AdHoc } from '../lib/adhoc';
+import { BUILTIN_PRESETS, TABLE_TOPICS_ID } from '../lib/presets';
 import { ConfigPanel } from './ConfigPanel';
 import { ConfirmDialog } from './ConfirmDialog';
 import { SpeakerEditor } from './SpeakerEditor';
@@ -15,7 +18,8 @@ import { Summary } from './Summary';
 const ZOOM_ZIP = 'downloads/toastmasters-timer_zoom-backgrounds.zip';
 const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme';
 
-type Tab = 'timer' | 'summary' | 'config';
+type Tab = 'timer' | 'adhoc' | 'summary' | 'config';
+const TAB_LABEL: Record<Tab, string> = { timer: 'Timer', adhoc: 'Ad-hoc', summary: 'Summary', config: 'Config' };
 type Boot =
   | { kind: 'ready'; session: Session; storageError: string | null }
   | { kind: 'bad-storage'; error: string; raw: string };
@@ -87,6 +91,10 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
   const [session, setSession] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>('timer');
+  // The ad-hoc timer lives in memory only: never saved, never in the summary or exports.
+  const [adhoc, setAdhoc] = useState<AdHoc>(() =>
+    newAdHoc(BUILTIN_PRESETS.find((p) => p.id === TABLE_TOPICS_ID) ?? BUILTIN_PRESETS[0]),
+  );
   const [error, setError] = useState<string | null>(null);
   const [storageError, setStorageError] = useState(initialStorageError);
   const [confirm, setConfirm] = useState<
@@ -125,21 +133,45 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
     if (!active) return;
     const t = Date.now();
     setNow(t);
+    if (!isRunning(active) && isRunning(adhoc)) {
+      setError('Stop the ad-hoc timer first: only one timer runs at a time.');
+      return;
+    }
     dispatch(isRunning(active) ? { type: 'stop', now: t } : { type: 'start', id: active.id, now: t });
-  }, [active, dispatch]);
+  }, [active, adhoc, dispatch]);
+
+  const toggleAdhoc = useCallback(() => {
+    const t = Date.now();
+    setNow(t);
+    try {
+      setAdhoc(isRunning(adhoc) ? adHocStop(adhoc, t) : adHocStart(adhoc, t, Boolean(runningSpeaker(session))));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [adhoc, session]);
+
+  // Warn before leaving or reloading while the ad-hoc timer has time on it: that time is not saved.
+  useEffect(() => {
+    if (adhoc.segments.length === 0) return;
+    const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, [adhoc.segments.length]);
 
   // Space toggles Start/Stop when not typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || tab !== 'timer') return;
+      if (e.code !== 'Space' || (tab !== 'timer' && tab !== 'adhoc')) return;
       const el = e.target as HTMLElement;
       if (el.closest('input, textarea, select, button, [contenteditable="true"]')) return;
       e.preventDefault();
-      toggle();
+      if (tab === 'adhoc') toggleAdhoc();
+      else toggle();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggle, tab]);
+  }, [toggle, toggleAdhoc, tab]);
 
   const running = runningSpeaker(session);
 
@@ -182,10 +214,10 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
       )}
 
       <nav className="tabs" role="tablist">
-        {(['timer', 'summary', 'config'] as const).map((t) => (
+        {(['timer', 'adhoc', 'summary', 'config'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
-            {t === 'timer' ? 'Timer' : t === 'summary' ? 'Summary' : 'Config'}
-            {t === 'timer' && running && tab !== 'timer' ? ' ●' : ''}
+            {TAB_LABEL[t]}
+            {tab !== t && ((t === 'timer' && running) || (t === 'adhoc' && isRunning(adhoc))) ? ' ●' : ''}
           </button>
         ))}
       </nav>
@@ -247,6 +279,16 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
           </main>
         </div>
       )}
+      {tab === 'adhoc' && (
+        <AdHocPanel
+          adhoc={adhoc}
+          presets={session.presets}
+          now={now}
+          onToggle={toggleAdhoc}
+          onChange={setAdhoc}
+          onError={setError}
+        />
+      )}
       {tab === 'summary' && <Summary session={session} now={now} />}
       {tab === 'config' && <ConfigPanel session={session} onApply={setSession} />}
 
@@ -298,7 +340,9 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
       />
 
       <footer className="muted">
-        Everything is saved in this browser only. Export your report before clearing site data.
+        {tab === 'adhoc'
+          ? 'The ad-hoc timer is not saved. Meeting data (Timer tab) is saved in this browser only.'
+          : 'Everything is saved in this browser only. Export your report before clearing site data.'}
       </footer>
     </div>
   );

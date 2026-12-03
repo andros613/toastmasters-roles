@@ -410,3 +410,19 @@ test('agenda: the "⋯" menu on the last row of a long agenda opens fully on scr
     await expect(page.getByRole('menuitem', { name: item })).toBeInViewport({ ratio: 1 });
   }
 });
+
+test('timer page: "Download Zoom backgrounds" gives a zip of the four logo-free images', async ({ page }) => {
+  await open(page);
+  const link = page.getByRole('link', { name: /Download Zoom backgrounds/ });
+  await expect(link).toBeVisible();
+  const [dl] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  expect(dl.suggestedFilename()).toBe('toastmasters-timer_zoom-backgrounds.zip');
+  const { unzipSync } = await import('fflate');
+  const files = Object.keys(unzipSync(readFileSync(await dl.path())));
+  expect(files.sort()).toEqual(['green.png', 'overtime.png', 'red.png', 'yellow.png']);
+  // The logo versions are not published; the page points to the script that makes them.
+  await expect(page.getByRole('link', { name: /with the Toastmasters logo/i })).toHaveAttribute(
+    'href',
+    'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme',
+  );
+});

@@ -10,7 +10,7 @@ Usage:
     uv run zoom-backgrounds/make_backgrounds.py              # logo-free images (committed)
     uv run zoom-backgrounds/make_backgrounds.py --with-logo  # also logo variants (gitignored)
 
-The logo-free images go to zoom-backgrounds/*.png. With --with-logo, the official
+The logo-free images go to zoom-backgrounds/no-logo/*.png. With --with-logo, the official
 Toastmasters International logo is downloaded at run time into zoom-backgrounds/logo/
 and composited, unmodified (no recolor, no distortion, aspect ratio kept), onto a white
 rounded badge in the top-left corner of copies written to zoom-backgrounds/with-logo/.
@@ -38,6 +38,7 @@ Box = tuple[int, int, int, int]
 WIDTH, HEIGHT = 1920, 1080
 HERE = Path(__file__).resolve().parent
 LOGO_DIR = HERE / "logo"
+NO_LOGO_DIR = HERE / "no-logo"
 WITH_LOGO_DIR = HERE / "with-logo"
 
 # Public site-header logo on toastmasters.org (no login needed). The Brand Portal has
@@ -278,10 +279,11 @@ def main() -> None:
     elif args.logo_file:
         raise ValueError("--logo-file only makes sense together with --with-logo")
 
+    NO_LOGO_DIR.mkdir(parents=True, exist_ok=True)
     written = 0
     for spec in SPECS:
         img, marks = render(spec, font_path)
-        out = HERE / f"{spec.name}.png"
+        out = NO_LOGO_DIR / f"{spec.name}.png"
         img.save(out, optimize=True)
         written += 1
         logger.info("Wrote %s", out.relative_to(HERE.parent))

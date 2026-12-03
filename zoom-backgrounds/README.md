@@ -3,12 +3,17 @@
 1920x1080 virtual backgrounds the Timer can switch to during a speech. The text sits in the
 top band so it stays visible above your head; the center and lower area is left clear.
 
+- [`no-logo/`](no-logo/): the four images, ready to use. Also downloadable as one .zip from the
+  [timer website](https://andros613.com/toastmasters-timer/).
+- [`with-logo/`](with-logo/): the same images with the Toastmasters logo. They are not published;
+  [make them with one command](with-logo/README.md).
+
 | File | When to use |
 |---|---|
-| `green.png` | Minimum time reached (plain green) |
-| `yellow.png` | Midpoint / warning (plain yellow) |
-| `red.png` | Maximum time reached (plain red) |
-| `overtime.png` | Past the grace period (black; yellow "OVER TIME" on red highlights across the top and stacked at the left and right edges; center left clear) |
+| `no-logo/green.png` | Minimum time reached (plain green) |
+| `no-logo/yellow.png` | Midpoint / warning (plain yellow) |
+| `no-logo/red.png` | Maximum time reached (plain red) |
+| `no-logo/overtime.png` | Past the grace period (black; yellow "OVER TIME" on red highlights across the top and stacked at the left and right edges; center left clear) |
 
 ## Set one as your Zoom background
 
@@ -23,8 +28,8 @@ only changes what you see.
 ## Regenerate
 
 ```bash
-uv run zoom-backgrounds/make_backgrounds.py              # the four logo-free PNGs (committed)
-uv run zoom-backgrounds/make_backgrounds.py --with-logo  # also with-logo/*.png (gitignored)
+uv run zoom-backgrounds/make_backgrounds.py              # the four logo-free PNGs in no-logo/ (committed)
+uv run zoom-backgrounds/make_backgrounds.py --with-logo  # also with-logo/*.png (gitignored, never committed)
 ```
 
 `--with-logo` downloads the official Toastmasters International logo at run time from

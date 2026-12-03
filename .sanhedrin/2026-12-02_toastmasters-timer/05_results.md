@@ -20,6 +20,7 @@
 | 16 | Summary: time + status next to each name under Notes (UI, Markdown, PDF; golden updated first); table rows with notes get a clear expand arrow (plus expand/collapse all) showing the notes inline (user requests) | 120/120 | 18/18 | 0 errors | ✅ (local) |
 | 17 | Agenda row actions: tiny ↑/↓/✕ replaced by one 36px "⋯" menu (Move up / Move down / Delete…), fixed-position so it is never clipped, opens upward when needed, keyboard + Escape support (user chose option 2); tests first | 120/120 | 20/20 | 0 errors | ✅ (local) |
 | 18 | Table Topics naming: club slots "Table Topics: Speaker 1–3", + continues "Table Topics: Speaker 4", built-in label "Table Topics"; type line hidden when the name starts with it (user request); tests first | 120/120 | 20/20 | 0 errors | ✅ (local) |
+| 19 | Zoom backgrounds: no-logo/ (committed) and with-logo/ (README + script only; the logo stays unpublished, per user); "Download Zoom backgrounds" .zip on the Timer page, built from no-logo/ at dev/build time (user requests); test first | 120/120 | 21/21 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

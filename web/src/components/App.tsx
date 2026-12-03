@@ -12,6 +12,9 @@ import { SpeakerEditor } from './SpeakerEditor';
 import { SpeakerList } from './SpeakerList';
 import { Summary } from './Summary';
 
+const ZOOM_ZIP = 'downloads/toastmasters-timer_zoom-backgrounds.zip';
+const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme';
+
 type Tab = 'timer' | 'summary' | 'config';
 type Boot =
   | { kind: 'ready'; session: Session; storageError: string | null }
@@ -231,6 +234,16 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
                 <p>Add a speaker with the + button to begin.</p>
               </div>
             )}
+            <p className="zoom-downloads muted">
+              <a href={`${import.meta.env.BASE_URL}${ZOOM_ZIP}`} download="toastmasters-timer_zoom-backgrounds.zip">
+                Download Zoom backgrounds
+              </a>{' '}
+              (green, yellow, red and over time; .zip). Want them{' '}
+              <a href={WITH_LOGO_HELP} target="_blank" rel="noopener noreferrer">
+                with the Toastmasters logo
+              </a>
+              ? A short script adds it on your own computer.
+            </p>
           </main>
         </div>
       )}

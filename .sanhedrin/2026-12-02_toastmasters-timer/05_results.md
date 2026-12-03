@@ -26,6 +26,7 @@
 | 22 | Tabs: the running timer's time in a phase-colored pill on the other tab (Ad-hoc and Timer) instead of a dot (user request); tests first | 126/126 | 24/24 | 0 errors | ✅ (local) |
 | 23 | Preset dropdown format: "Evaluation ( 2:00 \| 2:30 \| 3:00 )" (user request); test first | 126/126 | 24/24 | 0 errors | ✅ (local) |
 | 24 | Config moved out of the tabs: "⚙ Advanced setup" link at the bottom of the page, with a "you don't need this to run a meeting" header and Back button; docs/messages updated (user request); test first | 126/126 | 25/25 | 0 errors | ✅ (local) |
+| 25 | **Spec change (user-approved):** Apply now makes the agenda match the YAML (names, order, removals; matched names keep times/notes; no `speakers` key = speakers untouched), after a confirm dialog listing adds/removes/limit changes/reorder and warning in red when recorded time or notes would be deleted; "No changes" when nothing differs. Root cause of "config editing doesn't work": the old merge-only Apply appended renamed speakers and never removed any, while reporting "Applied". Tests first | 131/131 | 27/27 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

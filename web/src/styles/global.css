@@ -164,6 +164,9 @@ header.top .meeting label { min-width: 160px; }
   background: var(--danger); color: #fff;
 }
 .big-timer.presenting .unsaved-tag { font-size: 1.4rem; }
+.plan { margin: 0 0 10px; padding-left: 4px; list-style: none; display: grid; gap: 4px; }
+.plan-warning { border: 2px solid var(--danger); border-radius: 8px; padding: 6px 10px; margin-bottom: 10px; color: var(--danger); font-weight: 600; }
+.plan-warning p { margin: 2px 0; }
 .linklike { border: none; background: none; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .advanced { display: grid; gap: 12px; }
 .advanced-head { border: 1px dashed var(--line); border-radius: var(--radius); padding: 10px 14px; align-items: start; }

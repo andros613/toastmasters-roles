@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020';
 import { parse as parseYaml } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { applyConfig, buildJsonSchema, configToYaml, parseConfigYaml } from '../../src/lib/config';
+import { applyConfig, buildJsonSchema, configToYaml, parseConfigYaml, planConfig } from '../../src/lib/config';
 import { BUILTIN_PRESETS } from '../../src/lib/presets';
 import { newSession, reducer } from '../../src/lib/session';
 
@@ -95,24 +95,39 @@ describe('applyConfig', () => {
     return () => `new${++n}`;
   };
 
-  it('merges by name, keeps notes and times, appends new, keeps unlisted', () => {
+  it('makes the agenda match the YAML: its names, order and removals; matched names keep notes and times', () => {
     let s = newSession('2026-12-01');
-    s = reducer(s, { type: 'addSpeaker', id: 'j', name: '  jane doe ', presetId: 'icebreaker' });
     s = reducer(s, { type: 'addSpeaker', id: 'z', name: 'Zed', presetId: 'icebreaker' });
+    s = reducer(s, { type: 'addSpeaker', id: 'j', name: '  jane doe ', presetId: 'icebreaker' });
     s = reducer(s, { type: 'setNotes', id: 'j', notes: 'keep me' });
     s = reducer(s, { type: 'start', id: 'j', now: 1000 });
     s = reducer(s, { type: 'stop', now: 5000 });
 
     const out = applyConfig(s, parseConfigYaml(EXAMPLE), ids());
-    expect(out.speakers.map((x) => x.name)).toEqual(['  jane doe ', 'Zed', 'Bob', 'Guest']);
+    // YAML order (Jane Doe, Bob, Guest); Zed is not in the YAML, so he is removed.
+    expect(out.speakers.map((x) => x.name)).toEqual(['  jane doe ', 'Bob', 'Guest']);
     const jane = out.speakers[0];
+    expect(jane.id).toBe('j');
     expect(jane.limits.red).toBe(420);
     expect(jane.presetId).toBe('prepared');
     expect(jane.notes).toBe('keep me');
     expect(jane.segments).toEqual([{ start: 1000, stop: 5000 }]);
-    expect(out.speakers[2].id).toBe('new1');
+    expect(out.speakers[1].id).toBe('new1');
     expect(out.meeting).toEqual({ title: 'Weekly meeting', date: '2026-12-02' });
     expect(out.presets.some((p) => p.id === 'humorous')).toBe(true);
+  });
+
+  it('selects the first speaker when the selected one is removed', () => {
+    let s = reducer(newSession('2026-12-01'), { type: 'addSpeaker', id: 'z', name: 'Zed' });
+    s = reducer(s, { type: 'select', id: 'z' });
+    const out = applyConfig(s, parseConfigYaml(EXAMPLE), ids());
+    expect(out.activeSpeakerId).toBe(out.speakers[0].id);
+  });
+
+  it('leaves the speakers alone when the YAML has no speakers key, and empties them for "speakers: []"', () => {
+    const s = reducer(newSession('2026-12-01'), { type: 'addSpeaker', id: 'a', name: 'A' });
+    expect(applyConfig(s, parseConfigYaml('version: 1\n'), ids()).speakers.map((x) => x.id)).toEqual(['a']);
+    expect(applyConfig(s, parseConfigYaml('version: 1\nspeakers: []\n'), ids()).speakers).toEqual([]);
   });
 
   it('is atomic: an invalid config throws before anything changes', () => {
@@ -127,6 +142,45 @@ describe('applyConfig', () => {
     s = reducer(s, { type: 'setMeeting', title: 'Mine' });
     const out = applyConfig(s, parseConfigYaml('version: 1\n'), ids());
     expect(out.meeting).toEqual({ title: 'Mine', date: '2026-12-01' });
+  });
+});
+
+describe('planConfig: what Apply will change, shown before confirming', () => {
+  const setup = () => {
+    let s = newSession('2026-12-01');
+    s = reducer(s, { type: 'addSpeaker', id: 'z', name: 'Zed', presetId: 'icebreaker' });
+    s = reducer(s, { type: 'addSpeaker', id: 'q', name: 'Quiet', presetId: 'icebreaker' });
+    s = reducer(s, { type: 'addSpeaker', id: 'b', name: 'Bob', presetId: 'table-topics' });
+    s = reducer(s, { type: 'setNotes', id: 'z', notes: 'gestures' });
+    s = reducer(s, { type: 'start', id: 'z', now: 0 });
+    s = reducer(s, { type: 'stop', now: 290_000 });
+    return s;
+  };
+
+  it('lists added, removed (with what would be lost), limit changes and reordering', () => {
+    const plan = planConfig(setup(), parseConfigYaml(EXAMPLE), 999_999);
+    expect(plan.added).toEqual(['Jane Doe', 'Guest']);
+    expect(plan.removed).toEqual([
+      { name: 'Zed', time: '4:50', hasNotes: true },
+      { name: 'Quiet', time: null, hasNotes: false },
+    ]);
+    expect(plan.limitsChanged.map((c) => c.name)).toEqual(['Bob']);
+    expect(plan.limitsChanged[0].from).toBe('1:00 / 1:30 / 2:00 / 2:30');
+    expect(plan.reordered).toBe(false); // only Bob is kept, so there is nothing to reorder
+    expect(plan.losesData).toBe(true);
+    expect(plan.noChange).toBe(false);
+  });
+
+  it('reports no change when the YAML is the current setup', () => {
+    const s = setup();
+    const plan = planConfig(s, parseConfigYaml(configToYaml(s)), 999_999);
+    expect(plan).toMatchObject({ added: [], removed: [], limitsChanged: [], reordered: false, losesData: false, noChange: true });
+  });
+
+  it('a speaker order change alone is reported', () => {
+    const s = setup();
+    const yaml = 'version: 1\nspeakers:\n  - { name: Bob, preset: table-topics }\n  - { name: Zed, preset: icebreaker }\n  - { name: Quiet, preset: icebreaker }\n';
+    expect(planConfig(s, parseConfigYaml(yaml), 0)).toMatchObject({ reordered: true, added: [], removed: [], noChange: false });
   });
 });
 

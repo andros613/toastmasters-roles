@@ -6,7 +6,7 @@ import { Document, LineCounter, isScalar, parseDocument, visit } from 'yaml';
 import { z } from 'zod';
 import { LIMIT_KEYS, LimitsError, validateLimits, type LimitKey, type Limits } from './limits';
 import { BUILTIN_PRESETS, DEFAULT_END_GRACE, clonePresets, type Preset } from './presets';
-import { DATE_RE, type Session, type Speaker } from './session';
+import { DATE_RE, elapsedSec, type Session, type Speaker } from './session';
 import { formatDuration, parseDuration } from './time';
 
 export const SCHEMA_URL = 'https://andros613.com/toastmasters-timer/timings.schema.json';
@@ -93,6 +93,8 @@ export interface ResolvedConfig {
   /** Built-ins merged with the config's presets. */
   presets: Preset[];
   speakers: ResolvedSpeaker[];
+  /** False when the YAML has no `speakers` key: Apply then leaves the speakers as they are. */
+  speakersGiven: boolean;
 }
 
 export class ConfigError extends Error {
@@ -220,26 +222,28 @@ export function parseConfigYaml(text: string): ResolvedConfig {
   });
 
   if (issues.length) throw new ConfigError(issues);
-  return { meeting: cfg.meeting, endGrace, presets, speakers };
+  return { meeting: cfg.meeting, endGrace, presets, speakers, speakersGiven: cfg.speakers !== undefined };
 }
 
 // ---------------------------------------------------------------- applying
 
 /**
- * Apply a resolved config to a session without losing data. Presets and endGrace are replaced; meeting fields
- * given are replaced; speakers are merged by name (case/whitespace-insensitive), keeping notes and times.
+ * Applies a parsed config atomically (the config was validated by parseConfigYaml). Presets, endGrace and the
+ * meeting fields given are replaced. The speakers become exactly the YAML's list, in its order: a speaker whose
+ * name matches (case/whitespace-insensitive) keeps its notes and times; others are added; speakers not in the
+ * YAML are removed. With no `speakers` key in the YAML, the speakers are left as they are.
  */
 export function applyConfig(session: Session, cfg: ResolvedConfig, newId: () => string): Session {
-  const speakers: Speaker[] = session.speakers.map((sp) => ({ ...sp }));
-  for (const rs of cfg.speakers) {
-    const existing = speakers.find((sp) => normalizeName(sp.name) === normalizeName(rs.name));
-    if (existing) {
-      existing.limits = { ...rs.limits };
-      existing.presetId = rs.presetId;
-    } else {
-      speakers.push({ id: newId(), name: rs.name, presetId: rs.presetId, limits: { ...rs.limits }, notes: '', segments: [] });
-    }
-  }
+  const byName = new Map(session.speakers.map((sp) => [normalizeName(sp.name), sp]));
+  const speakers: Speaker[] = !cfg.speakersGiven
+    ? session.speakers.map((sp) => ({ ...sp }))
+    : cfg.speakers.map((rs) => {
+        const existing = byName.get(normalizeName(rs.name));
+        return existing
+          ? { ...existing, limits: { ...rs.limits }, presetId: rs.presetId }
+          : { id: newId(), name: rs.name, presetId: rs.presetId, limits: { ...rs.limits }, notes: '', segments: [] };
+      });
+  const active = speakers.some((sp) => sp.id === session.activeSpeakerId) ? session.activeSpeakerId : (speakers[0]?.id ?? null);
   return {
     ...session,
     meeting: {
@@ -249,8 +253,55 @@ export function applyConfig(session: Session, cfg: ResolvedConfig, newId: () => 
     endGrace: cfg.endGrace,
     presets: clonePresets(cfg.presets),
     speakers,
-    activeSpeakerId: session.activeSpeakerId ?? speakers[0]?.id ?? null,
+    activeSpeakerId: active,
   };
+}
+
+const limitsText = (l: Limits) => LIMIT_KEYS.map((k) => formatDuration(l[k])).join(' / ');
+
+export interface ConfigPlan {
+  added: string[];
+  /** time is null when nothing was recorded. */
+  removed: { name: string; time: string | null; hasNotes: boolean }[];
+  limitsChanged: { name: string; from: string; to: string }[];
+  reordered: boolean;
+  /** Meeting title/date, END grace and preset changes, as short sentences. */
+  other: string[];
+  /** A removed speaker has recorded time or notes. */
+  losesData: boolean;
+  noChange: boolean;
+}
+
+/** What applyConfig would change, so the user can confirm before anything happens. */
+export function planConfig(session: Session, cfg: ResolvedConfig, now: number): ConfigPlan {
+  let n = 0;
+  const next = applyConfig(session, cfg, () => `__new${++n}`);
+  const beforeIds = new Set(session.speakers.map((sp) => sp.id));
+  const afterIds = new Set(next.speakers.map((sp) => sp.id));
+  const added = next.speakers.filter((sp) => !beforeIds.has(sp.id)).map((sp) => sp.name);
+  const removed = session.speakers
+    .filter((sp) => !afterIds.has(sp.id))
+    .map((sp) => ({
+      name: sp.name,
+      time: sp.segments.length ? formatDuration(elapsedSec(sp, now)) : null,
+      hasNotes: Boolean(sp.notes.trim()),
+    }));
+  const limitsChanged = next.speakers.flatMap((sp) => {
+    const old = session.speakers.find((x) => x.id === sp.id);
+    if (!old || LIMIT_KEYS.every((k) => old.limits[k] === sp.limits[k])) return [];
+    return [{ name: sp.name, from: limitsText(old.limits), to: limitsText(sp.limits) }];
+  });
+  const kept = (ids: string[]) => ids.filter((id) => beforeIds.has(id) && afterIds.has(id));
+  const reordered =
+    kept(session.speakers.map((sp) => sp.id)).join() !== kept(next.speakers.map((sp) => sp.id)).join();
+  const other: string[] = [];
+  if (next.meeting.title !== session.meeting.title) other.push(`Meeting title → "${next.meeting.title}"`);
+  if (next.meeting.date !== session.meeting.date) other.push(`Meeting date → ${next.meeting.date}`);
+  if (next.endGrace !== session.endGrace) other.push(`Default END grace → ${formatDuration(next.endGrace)}`);
+  if (JSON.stringify(next.presets) !== JSON.stringify(session.presets)) other.push('Presets updated');
+  const losesData = removed.some((r) => r.time !== null || r.hasNotes);
+  const noChange = !added.length && !removed.length && !limitsChanged.length && !reordered && !other.length;
+  return { added, removed, limitsChanged, reordered, other, losesData, noChange };
 }
 
 // ---------------------------------------------------------------- export

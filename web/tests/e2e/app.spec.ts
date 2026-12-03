@@ -128,6 +128,7 @@ test('YAML: valid config applies; invalid config shows the error and changes not
   const box = page.getByLabel('Config YAML');
   await box.fill('version: 1\nspeakers:\n  - { name: Ann, preset: table-topics }\n  - { name: Ben, preset: evaluation }\n');
   await page.getByRole('button', { name: 'Apply' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply changes' }).click();
   await expect(page.getByRole('status')).toContainText('2 speakers');
   await page.getByRole('tab', { name: 'Timer' }).click();
   await expect(page.getByTestId('speaker-row')).toHaveCount(2);
@@ -206,6 +207,7 @@ test('table topics: + under the last table topics speaker inserts more in place'
   await openAdvanced(page);
   await page.getByLabel('Config YAML').fill(readFileSync(new URL('../../../examples/club-meeting.yaml', import.meta.url), 'utf8'));
   await page.getByRole('button', { name: 'Apply' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply changes' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
 
   await page.getByTestId('speaker-row').filter({ hasText: 'Table Topics: Speaker 3' }).getByRole('button').first().click();
@@ -514,4 +516,50 @@ test('Config is tucked away: no tab, an "Advanced setup" link at the bottom, and
   await page.getByRole('button', { name: 'Back to the timer' }).click();
   await expect(page.getByRole('tab', { name: 'Timer' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByLabel('Config YAML')).toHaveCount(0);
+});
+
+test('Advanced setup: Apply makes the agenda match the YAML, after a confirmation that lists the changes', async ({ page }) => {
+  await open(page, { empty: false });
+  // Record some time and notes for Speaker 1.
+  await page.getByTestId('speaker-row').filter({ hasText: /^Speaker 1/ }).getByRole('button').first().click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor(290_000);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.getByLabel('Notes', { exact: true }).fill('Great story');
+
+  await openAdvanced(page);
+  const box = page.getByLabel('Config YAML');
+  const y = await box.inputValue();
+  // Rename Speaker 1 -> Sarah, and delete the Timer role.
+  const edited = y.replace('name: Speaker 1', 'name: Sarah').replace(/  - name: Timer\n    preset: timer-role\n/, '');
+  await box.fill(edited);
+
+  await page.getByRole('button', { name: 'Apply' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Add: Sarah');
+  await expect(dialog).toContainText('Remove: Timer, Speaker 1');
+  await expect(dialog.getByTestId('loses-data')).toContainText('Speaker 1 has 4:50 recorded and notes');
+
+  // Cancel changes nothing.
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  await expect(page.getByTestId('speaker-row').filter({ hasText: /^Speaker 1/ })).toHaveCount(1);
+
+  await openAdvanced(page);
+  await box.fill(edited);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply changes' }).click();
+  await page.getByRole('tab', { name: 'Timer' }).click();
+  const names = await page.getByTestId('speaker-row').locator('.name').allTextContents();
+  expect(names.slice(0, 5)).toEqual(['Toastmaster', 'Grammarian / Distractions Keeper', 'Toastie Tip', 'Sarah', 'Speaker 2']);
+  expect(names).not.toContain('Timer');
+  expect(names).not.toContain('Speaker 1');
+});
+
+test('Advanced setup: Apply with no changes says so, without a dialog', async ({ page }) => {
+  await open(page, { empty: false });
+  await openAdvanced(page);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('No changes');
 });

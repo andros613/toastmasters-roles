@@ -1,6 +1,14 @@
 import { useRef, useState } from 'react';
 import { downloadText, newId } from '../lib/browser';
-import { applyConfig, configToYaml, parseConfigYaml } from '../lib/config';
+import {
+  applyConfig,
+  configToYaml,
+  parseConfigYaml,
+  planConfig,
+  type ConfigPlan,
+  type ResolvedConfig,
+} from '../lib/config';
+import { ConfirmDialog } from './ConfirmDialog';
 import {
   BUILTIN_TEMPLATE_LABEL,
   BUILTIN_TEMPLATE_YAML,
@@ -47,16 +55,26 @@ export function ConfigPanel({ session, onApply }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const base = import.meta.env.BASE_URL;
 
+  // Apply first shows what will change; nothing happens until the user confirms.
+  const [pending, setPending] = useState<{ cfg: ResolvedConfig; plan: ConfigPlan } | null>(null);
   const apply = (yaml: string) => {
     setApplied(null);
     try {
       const cfg = parseConfigYaml(yaml);
-      onApply(applyConfig(session, cfg, newId));
+      const plan = planConfig(session, cfg, Date.now());
       setError(null);
-      setApplied(`Applied: ${cfg.presets.length} presets, ${cfg.speakers.length} speakers from the config.`);
+      if (plan.noChange) setApplied('No changes: the YAML matches the current setup.');
+      else setPending({ cfg, plan });
     } catch (e) {
       setError((e as Error).message);
     }
+  };
+  const confirmApply = () => {
+    if (!pending) return;
+    const { cfg } = pending;
+    setPending(null);
+    onApply(applyConfig(session, cfg, newId));
+    setApplied(`Applied: the agenda now has the ${cfg.speakers.length} speakers from the YAML, in its order.`);
   };
 
   const importFile = async (file: File) => {
@@ -69,8 +87,10 @@ export function ConfigPanel({ session, onApply }: Props) {
     <section className="config" aria-label="Config">
       <h2>Timings config (YAML)</h2>
       <p className="muted">
-        Edit and click Apply. Speakers are matched by name: their limits update and their notes and times are kept;
-        new names are added; nobody is removed. Format: <a href={`${base}timings.schema.json`}>JSON Schema</a> ·{' '}
+        Edit and click <strong>Apply</strong>. The agenda then matches the YAML exactly: its speakers, in its order.
+        Speakers whose names stay the same keep their recorded times and notes; speakers you remove from the YAML are
+        removed. You'll see the list of changes and confirm before anything happens. Format:{' '}
+        <a href={`${base}timings.schema.json`}>JSON Schema</a> ·{' '}
         <a href="https://github.com/andros613/toastmasters-timer/blob/main/examples/meeting.yaml">example</a>.
       </p>
       <div className="field block">
@@ -89,12 +109,23 @@ export function ConfigPanel({ session, onApply }: Props) {
           {error}
         </pre>
       )}
-      {applied && <p className="ok" role="status">{applied}</p>}
+      {applied && (
+        <p className="ok" role="status">
+          {applied}
+        </p>
+      )}
       <div className="row wrap">
         <button type="button" className="primary" onClick={() => apply(text)}>
           Apply
         </button>
-        <button type="button" onClick={() => { setText(configToYaml(session)); setError(null); setApplied(null); }}>
+        <button
+          type="button"
+          onClick={() => {
+            setText(configToYaml(session));
+            setError(null);
+            setApplied(null);
+          }}
+        >
           Show current setup
         </button>
         <button type="button" onClick={() => fileRef.current?.click()}>
@@ -112,17 +143,28 @@ export function ConfigPanel({ session, onApply }: Props) {
             e.target.value = '';
           }}
         />
-        <button type="button" onClick={() => downloadText(configToYaml(session), reportFilename(session, 'yaml'), 'text/yaml')}>
+        <button
+          type="button"
+          onClick={() => downloadText(configToYaml(session), reportFilename(session, 'yaml'), 'text/yaml')}
+        >
           Download YAML
         </button>
-        <button type="button" onClick={() => { setText(BUILTIN_TEMPLATE_YAML); setError(null); setApplied(null); }}>
+        <button
+          type="button"
+          onClick={() => {
+            setText(BUILTIN_TEMPLATE_YAML);
+            setError(null);
+            setApplied(null);
+          }}
+        >
           Load example: {BUILTIN_TEMPLATE_LABEL}
         </button>
       </div>
 
       <h2 className="section">Default setup for new meetings</h2>
       <p data-testid="template-status">
-        The first visit and <strong>Clear &amp; start new meeting</strong> start with: <strong>{describeTemplate(template)}</strong>
+        The first visit and <strong>Clear &amp; start new meeting</strong> start with:{' '}
+        <strong>{describeTemplate(template)}</strong>
       </p>
       {templateMsg && (
         <pre className="field-error" role="alert">
@@ -140,6 +182,50 @@ export function ConfigPanel({ session, onApply }: Props) {
           Start new meetings empty
         </button>
       </div>
+      <ConfirmDialog
+        open={pending !== null}
+        title="Apply these changes?"
+        message="The agenda will match the YAML:"
+        confirmLabel="Apply changes"
+        onCancel={() => setPending(null)}
+        onConfirm={confirmApply}
+      >
+        {pending && <PlanList plan={pending.plan} />}
+      </ConfirmDialog>
     </section>
+  );
+}
+
+function PlanList({ plan }: { plan: ConfigPlan }) {
+  const lost = plan.removed.filter((r) => r.time !== null || r.hasNotes);
+  return (
+    <>
+      <ul className="plan">
+        {plan.added.length > 0 && <li>+ Add: {plan.added.join(', ')}</li>}
+        {plan.removed.length > 0 && <li>− Remove: {plan.removed.map((r) => r.name).join(', ')}</li>}
+        {plan.limitsChanged.map((c) => (
+          <li key={c.name}>
+            ✎ Time limits for {c.name}: {c.from} → {c.to}
+          </li>
+        ))}
+        {plan.reordered && <li>↕ Speaker order changes</li>}
+        {plan.other.map((o) => (
+          <li key={o}>• {o}</li>
+        ))}
+      </ul>
+      {lost.length > 0 && (
+        <div className="plan-warning" data-testid="loses-data">
+          {lost.map((r) => (
+            <p key={r.name}>
+              ⚠ {r.name} has{' '}
+              {[r.time !== null ? `${r.time} recorded` : null, r.hasNotes ? 'notes' : null]
+                .filter(Boolean)
+                .join(' and ')}
+              . Removing deletes {r.time !== null && r.hasNotes ? 'them' : 'it'}.
+            </p>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

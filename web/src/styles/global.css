@@ -130,6 +130,13 @@ header.top .meeting label { min-width: 160px; }
 .dot.phase-red { background: var(--soft-red); }
 .dot.phase-end { background: #000; box-shadow: 0 0 0 2px var(--soft-red); }
 
+/* Desktop: the agenda scrolls inside its own panel and the big timer stays pinned on screen next to it. */
+@media (min-width: 821px) {
+  .speakers { position: sticky; top: 8px; max-height: max(320px, calc(100vh - 150px)); overflow-y: auto; overscroll-behavior: contain; }
+  .speakers > .row.between { top: -12px; } /* stick flush with the panel's top edge, over its padding */
+  .stage > .big-timer:not(.presenting) { position: sticky; top: 8px; z-index: 4; }
+}
+
 .stage { display: grid; gap: 14px; min-width: 0; }
 .empty { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); padding: 48px; text-align: center; }
 
@@ -162,7 +169,7 @@ header.top .meeting label { min-width: 160px; }
 .bt-head { display: flex; gap: 10px; align-items: baseline; font-size: 1.1rem; }
 .bt-name { font-weight: 700; }
 .bt-type { opacity: 0.8; }
-.bt-display { font-size: clamp(5rem, 17vw, 13rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.bt-display { font-size: clamp(5rem, min(17vw, 24vh), 13rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .bt-phase { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.12em; min-height: 1.6em; }
 .bt-controls { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 .bt-controls button { background: rgba(255, 255, 255, 0.92); color: #18181b; border-color: transparent; }

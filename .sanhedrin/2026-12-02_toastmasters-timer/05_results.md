@@ -16,6 +16,7 @@
 | 12 | Card colors #06ff01/#e5ff00/#ff0000 on the website and Zoom images; past END = black with OVER TIME badge, no flashing (user request); e2e expectations updated first | 119/119 | 11/11 | 0 errors | ✅ |
 | 13 | Agenda: soft G/Y/R chips per speaker row, type hidden when it repeats the name; 3 table topics slots in club YAML; sticky Speakers header + (verified the test fails without it); fixed row overflow found in screenshot, with a layout test (user requests) | 119/119 | 14/14 | 0 errors | ✅ |
 | 14 | Go live: repo public, Pages via Actions; CI test + deploy green (run 46998937601); live page, schema and favicon 200; live browser smoke test passes | 119/119 | 14/14 + live smoke | 0 errors | ✅ DONE |
+| 15 | Desktop: agenda scrolls inside its own panel, big timer pinned on screen beside it (no scrolling up/down to reach Start); Reset asks for confirmation showing the time it erases (user requests); tests first, header-flush check verified failing without the fix | 119/119 | 17/17 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { downloadText, newId, todayLocal } from '../lib/browser';
-import { isRunning, newSession, presetLabel, reducer, runningSpeaker, type Action, type Session } from '../lib/session';
+import { elapsedSec, isRunning, newSession, presetLabel, reducer, runningSpeaker, type Action, type Session } from '../lib/session';
 import { STORAGE_KEY, loadSession, saveSession } from '../lib/storage';
 import { describeTemplate } from './ConfigPanel';
 import { loadTemplate, startNewMeeting, templateYaml } from '../lib/template';
+import { formatDuration } from '../lib/time';
 import { BigTimer } from './BigTimer';
 import { ConfigPanel } from './ConfigPanel';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -85,7 +86,9 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
   const [tab, setTab] = useState<Tab>('timer');
   const [error, setError] = useState<string | null>(null);
   const [storageError, setStorageError] = useState(initialStorageError);
-  const [confirm, setConfirm] = useState<null | { kind: 'clear' } | { kind: 'delete'; id: string }>(null);
+  const [confirm, setConfirm] = useState<
+    null | { kind: 'clear' } | { kind: 'delete'; id: string } | { kind: 'reset'; id: string }
+  >(null);
 
   const dispatch = useCallback((action: Action) => {
     setSession((s) => {
@@ -203,7 +206,7 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
                   now={now}
                   onStart={toggle}
                   onStop={toggle}
-                  onReset={() => dispatch({ type: 'reset', id: active.id })}
+                  onReset={() => setConfirm({ kind: 'reset', id: active.id })}
                 />
                 <SpeakerEditor
                   speaker={active}
@@ -260,6 +263,23 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           if (confirm?.kind === 'delete') dispatch({ type: 'removeSpeaker', id: confirm.id });
+          setConfirm(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirm?.kind === 'reset'}
+        title="Reset this speaker's time?"
+        message={(() => {
+          const sp = session.speakers.find((s) => confirm?.kind === 'reset' && s.id === confirm.id);
+          return sp
+            ? `This erases ${sp.name || 'this speaker'}'s recorded time (${formatDuration(elapsedSec(sp, now))}). Notes are kept. This cannot be undone.`
+            : '';
+        })()}
+        confirmLabel="Reset time"
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          if (confirm?.kind === 'reset') dispatch({ type: 'reset', id: confirm.id });
           setConfirm(null);
         }}
       />

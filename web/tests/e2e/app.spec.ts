@@ -281,3 +281,44 @@ test('agenda: chips use the soft agenda colors, the big timer keeps the card col
   expect(await chip('yellow')).toBe('rgb(242, 232, 107)');
   expect(await chip('red')).toBe('rgb(236, 127, 102)');
 });
+
+test('agenda: the big timer stays on screen next to the list when a speaker far down is selected', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await open(page, { empty: false });
+  const last = page.getByTestId('speaker-row').last();
+  await last.scrollIntoViewIfNeeded();
+  await last.getByRole('button').first().click();
+  for (const pageScroll of ['top', 'bottom'] as const) {
+    await page.evaluate((p) => window.scrollTo(0, p === 'top' ? 0 : document.documentElement.scrollHeight), pageScroll);
+    await expect(page.getByTestId('speaker-row').first(), pageScroll).not.toBeInViewport();
+    await expect(last, pageScroll).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Start', exact: true }), pageScroll).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Add speaker' }), pageScroll).toBeInViewport({ ratio: 1 });
+  }
+  // The header sits flush with the panel's top edge: no row peeks out above it.
+  const gap = await page.evaluate(() => {
+    const a = document.querySelector('aside.speakers')!;
+    return a.querySelector(':scope > .row.between')!.getBoundingClientRect().top - a.getBoundingClientRect().top;
+  });
+  expect(gap).toBeLessThanOrEqual(1.5);
+});
+
+test('reset asks for confirmation; Cancel keeps the time', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Ann');
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.clock.runFor(65_000);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(display(page)).toHaveText('1:05');
+
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Ann');
+  await expect(dialog).toContainText('1:05');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(display(page)).toHaveText('1:05');
+
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset time' }).click();
+  await expect(display(page)).toHaveText('0:00');
+});

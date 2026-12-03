@@ -18,6 +18,7 @@
 | 14 | Go live: repo public, Pages via Actions; CI test + deploy green (run 46998937601); live page, schema and favicon 200; live browser smoke test passes | 119/119 | 14/14 + live smoke | 0 errors | ✅ DONE |
 | 15 | Desktop: agenda scrolls inside its own panel, big timer pinned on screen beside it (no scrolling up/down to reach Start); Reset asks for confirmation showing the time it erases (user requests); tests first, header-flush check verified failing without the fix | 119/119 | 17/17 | 0 errors | ✅ (local) |
 | 16 | Summary: time + status next to each name under Notes (UI, Markdown, PDF; golden updated first); table rows with notes get a clear expand arrow (plus expand/collapse all) showing the notes inline (user requests) | 120/120 | 18/18 | 0 errors | ✅ (local) |
+| 17 | Agenda row actions: tiny ↑/↓/✕ replaced by one 36px "⋯" menu (Move up / Move down / Delete…), fixed-position so it is never clipped, opens upward when needed, keyboard + Escape support (user chose option 2); tests first | 120/120 | 20/20 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

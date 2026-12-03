@@ -1,6 +1,7 @@
 import { phaseAt } from '../lib/limits';
 import { elapsedSec, isRunning, presetLabel, type Session } from '../lib/session';
 import { formatDuration } from '../lib/time';
+import { RowMenu } from './RowMenu';
 
 interface Props {
   session: Session;
@@ -54,22 +55,14 @@ export function SpeakerList({ session, now, onSelect, onAdd, onMove, onDelete }:
                   {running && <span className="live"> ●</span>}
                 </span>
               </button>
-              <span className="row-actions">
-                <button type="button" aria-label={`Move ${sp.name} up`} disabled={i === 0} onClick={() => onMove(sp.id, -1)}>
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${sp.name} down`}
-                  disabled={i === session.speakers.length - 1}
-                  onClick={() => onMove(sp.id, 1)}
-                >
-                  ↓
-                </button>
-                <button type="button" aria-label={`Delete ${sp.name}`} onClick={() => onDelete(sp.id)}>
-                  ✕
-                </button>
-              </span>
+              <RowMenu
+                label={`Actions for ${sp.name || '(no name)'}`}
+                items={[
+                  { label: 'Move up', disabled: i === 0, onSelect: () => onMove(sp.id, -1) },
+                  { label: 'Move down', disabled: i === session.speakers.length - 1, onSelect: () => onMove(sp.id, 1) },
+                  { label: 'Delete…', danger: true, onSelect: () => onDelete(sp.id) },
+                ]}
+              />
             </li>
           );
         })}

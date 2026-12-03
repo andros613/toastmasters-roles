@@ -353,3 +353,57 @@ test('summary table: a drop-down arrow on each row expands that speaker\'s notes
   await page.getByRole('button', { name: 'Collapse all notes' }).click();
   await expect(page.getByTestId('row-notes')).toHaveCount(0);
 });
+
+test('agenda: a "⋯" menu per speaker moves or deletes it, with big targets', async ({ page }) => {
+  await open(page);
+  for (const n of ['Ann', 'Ben', 'Cat']) await addSpeaker(page, n);
+  const names = page.getByTestId('speaker-row').locator('.name');
+  await expect(names).toHaveText(['Ann', 'Ben', 'Cat']);
+
+  const menuBtn = page.getByRole('button', { name: 'Actions for Ann' });
+  const box = (await menuBtn.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(32);
+  expect(box.height).toBeGreaterThanOrEqual(32);
+
+  // First speaker: Move up is disabled. Move down reorders and closes the menu.
+  await menuBtn.click();
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeDisabled();
+  await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeInViewport();
+  await menu.getByRole('menuitem', { name: 'Move down' }).click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(names).toHaveText(['Ben', 'Ann', 'Cat']);
+
+  // Last speaker: Move down is disabled. Escape closes and returns focus to the button.
+  await page.getByRole('button', { name: 'Actions for Cat' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Move down' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Actions for Cat' })).toBeFocused();
+
+  // Clicking elsewhere closes it.
+  await page.getByRole('button', { name: 'Actions for Cat' }).click();
+  await page.getByRole('heading', { name: 'Speakers' }).click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  // Delete… asks first; Cancel keeps the speaker, confirming removes it.
+  await page.getByRole('button', { name: 'Actions for Ann' }).click();
+  await page.getByRole('menuitem', { name: 'Delete…' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(names).toHaveText(['Ben', 'Ann', 'Cat']);
+  await page.getByRole('button', { name: 'Actions for Ann' }).click();
+  await page.getByRole('menuitem', { name: 'Delete…' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete speaker' }).click();
+  await expect(names).toHaveText(['Ben', 'Cat']);
+});
+
+test('agenda: the "⋯" menu on the last row of a long agenda opens fully on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await open(page, { empty: false });
+  const btn = page.getByRole('button', { name: 'Actions for General Evaluator' });
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+  for (const item of ['Move up', 'Move down', 'Delete…']) {
+    await expect(page.getByRole('menuitem', { name: item })).toBeInViewport({ ratio: 1 });
+  }
+});

@@ -20,7 +20,8 @@ const ZOOM_ZIP = 'downloads/toastmasters-timer_zoom-backgrounds.zip';
 const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme';
 
 type Tab = 'timer' | 'adhoc' | 'summary' | 'config';
-const TAB_LABEL: Record<Tab, string> = { timer: 'Timer', adhoc: 'Ad-hoc', summary: 'Summary', config: 'Config' };
+const TAB_LABEL: Record<Exclude<Tab, 'config'>, string> = { timer: 'Timer', adhoc: 'Ad-hoc', summary: 'Summary' };
+// 'config' is not a tab: it opens from the "Advanced setup" link at the bottom of the page.
 type Boot =
   | { kind: 'ready'; session: Session; storageError: string | null }
   | { kind: 'bad-storage'; error: string; raw: string };
@@ -39,7 +40,7 @@ function boot(): Boot {
       return {
         kind: 'ready',
         session: newSession(todayLocal()),
-        storageError: `Your default setup is invalid, so this meeting started empty. Fix it in the Config tab.\n${(e as Error).message}`,
+        storageError: `Your default setup is invalid, so this meeting started empty. Fix it in Advanced setup (link at the bottom of the page).\n${(e as Error).message}`,
       };
     }
   } catch (e) {
@@ -215,7 +216,7 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
       )}
 
       <nav className="tabs" role="tablist">
-        {(['timer', 'adhoc', 'summary', 'config'] as const).map((t) => (
+        {(['timer', 'adhoc', 'summary'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {TAB_LABEL[t]}
             {(() => {
@@ -301,7 +302,23 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
         />
       )}
       {tab === 'summary' && <Summary session={session} now={now} />}
-      {tab === 'config' && <ConfigPanel session={session} onApply={setSession} />}
+      {tab === 'config' && (
+        <section className="advanced" aria-labelledby="advanced-title">
+          <div className="row between wrap advanced-head">
+            <div>
+              <h2 id="advanced-title">⚙ Advanced setup</h2>
+              <p className="muted">
+                Edit the meeting setup as YAML, and choose the default setup for new meetings. You don't need this to
+                run a meeting.
+              </p>
+            </div>
+            <button type="button" onClick={() => setTab('timer')}>
+              ← Back to the timer
+            </button>
+          </div>
+          <ConfigPanel session={session} onApply={setSession} />
+        </section>
+      )}
 
       <ConfirmDialog
         open={confirm?.kind === 'clear'}
@@ -354,6 +371,14 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
         {tab === 'adhoc'
           ? 'The ad-hoc timer is not saved. Meeting data (Timer tab) is saved in this browser only.'
           : 'Everything is saved in this browser only. Export your report before clearing site data.'}
+        {tab !== 'config' && (
+          <>
+            {' · '}
+            <button type="button" className="linklike" onClick={() => setTab('config')}>
+              ⚙ Advanced setup
+            </button>
+          </>
+        )}
       </footer>
     </div>
   );

@@ -26,6 +26,12 @@ async function addSpeaker(page: Page, name: string, preset?: string) {
   if (preset) await page.getByLabel('Preset', { exact: true }).selectOption(preset);
 }
 
+/** Config lives behind the "Advanced setup" link at the bottom of the page. */
+async function openAdvanced(page: Page) {
+  await page.getByRole('button', { name: 'Advanced setup' }).click();
+  await expect(page.getByRole('heading', { name: 'Advanced setup' })).toBeVisible();
+}
+
 const timer = (page: Page) => page.getByTestId('big-timer');
 const display = (page: Page) => page.getByTestId('timer-display');
 const phaseLabel = (page: Page) => page.getByTestId('phase-label');
@@ -118,14 +124,14 @@ test('clear: cancel keeps data, confirm wipes it (also after reload)', async ({ 
 
 test('YAML: valid config applies; invalid config shows the error and changes nothing', async ({ page }) => {
   await open(page);
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
   const box = page.getByLabel('Config YAML');
   await box.fill('version: 1\nspeakers:\n  - { name: Ann, preset: table-topics }\n  - { name: Ben, preset: evaluation }\n');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status')).toContainText('2 speakers');
   await page.getByRole('tab', { name: 'Timer' }).click();
   await expect(page.getByTestId('speaker-row')).toHaveCount(2);
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
 
   await box.fill('version: 1\nspeakers:\n  - name: Cal\n    green: "1:30"\n    yellow: "1:00"\n    red: "2:00"\n');
   await page.getByRole('button', { name: 'Apply' }).click();
@@ -197,7 +203,7 @@ test('editor: an invalid limit is flagged and not saved', async ({ page }) => {
 
 test('table topics: + under the last table topics speaker inserts more in place', async ({ page }) => {
   await open(page);
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
   await page.getByLabel('Config YAML').fill(readFileSync(new URL('../../../examples/club-meeting.yaml', import.meta.url), 'utf8'));
   await page.getByRole('button', { name: 'Apply' }).click();
   await page.getByRole('tab', { name: 'Timer' }).click();
@@ -228,7 +234,7 @@ test('default setup: custom default, empty default, and back to the club meeting
   await expect(page.getByTestId('speaker-row')).toHaveCount(0);
 
   // Custom default from the Config box.
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
   await page.getByLabel('Config YAML').fill('version: 1\nspeakers:\n  - { name: Solo, preset: prepared }\n');
   await page.getByRole('button', { name: 'Use as default for new meetings' }).click();
   await expect(page.getByTestId('template-status')).toContainText('your saved setup (1 speaker)');
@@ -241,7 +247,7 @@ test('default setup: custom default, empty default, and back to the club meeting
   await expect(page.getByTestId('speaker-row')).toHaveCount(1);
 
   // Back to the built-in club meeting.
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
   await page.getByRole('button', { name: 'Reset default to Club meeting' }).click();
   await expect(page.getByTestId('template-status')).toContainText('Club meeting (built-in)');
   await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
@@ -250,7 +256,7 @@ test('default setup: custom default, empty default, and back to the club meeting
   await expect(page.getByTestId('speaker-row')).toHaveCount(15);
 
   // Empty.
-  await page.getByRole('tab', { name: 'Config' }).click();
+  await openAdvanced(page);
   await page.getByRole('button', { name: 'Start new meetings empty' }).click();
   await expect(page.getByTestId('template-status')).toContainText('empty');
   await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
@@ -494,4 +500,18 @@ test('preset dropdown shows each preset\'s green/yellow/red times', async ({ pag
   await expect(preset.locator('option[value="table-topics"]')).toHaveText('Table Topics ( 1:00 | 1:30 | 2:00 )');
   await page.getByRole('tab', { name: 'Ad-hoc' }).click();
   await expect(page.getByLabel('Preset', { exact: true }).locator('option[value="prepared"]')).toHaveText('Prepared speech ( 5:00 | 6:00 | 7:00 )');
+});
+
+test('Config is tucked away: no tab, an "Advanced setup" link at the bottom, and a way back', async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole('tab')).toHaveText(['Timer', 'Ad-hoc', 'Summary']);
+  const link = page.getByRole('button', { name: 'Advanced setup' });
+  await expect(link).toBeVisible();
+  await openAdvanced(page);
+  await expect(page.getByText("You don't need this to run a meeting")).toBeVisible();
+  await expect(page.getByLabel('Config YAML')).toBeVisible();
+  await expect(page.getByRole('tab', { selected: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to the timer' }).click();
+  await expect(page.getByRole('tab', { name: 'Timer' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Config YAML')).toHaveCount(0);
 });

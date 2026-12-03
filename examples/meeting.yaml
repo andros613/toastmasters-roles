@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://andros613.com/toastmasters-timer/timings.schema.json
 #
-# Toastmasters Timer config. Load it in the app via Config → Import file… (or paste and Apply).
+# Toastmasters Timer config. Load it in the app via Advanced setup (link at the bottom of the page)
+# → Import file… (or paste and Apply).
 # Durations are "m:ss" strings or whole seconds. END defaults to red + endGrace when omitted.
 version: 1
 

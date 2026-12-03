@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://andros613.com/toastmasters-timer/timings.schema.json
 #
-# Club meeting agenda. Load it via Config → Import file… (or paste and Apply), then type each
-# person's name over the role name on the day. Theme and Location are not timed, so they're left out.
+# Club meeting agenda. Load it via Advanced setup (link at the bottom of the page) → Import file…
+# (or paste and Apply), then type each person's name over the role name on the day. Theme and
+# Location are not timed, so they're left out.
 #
 # Three Table Topics slots are included. For more, select the last Table Topics speaker and press +
 # once per extra participant: each is inserted below the selected speaker with Table Topics timing

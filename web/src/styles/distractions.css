@@ -147,3 +147,7 @@
 @media (max-width: 520px) {
   .crutch-label { letter-spacing: 0.02em; white-space: nowrap; }
 }
+
+/* Totals next to each name above their notes in the Summary. */
+.summary-notes .note-fact { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.summary-notes .crutch-chip { font-size: 0.78rem; padding: 1px 8px; border-radius: 999px; }

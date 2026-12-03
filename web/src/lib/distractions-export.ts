@@ -34,10 +34,26 @@ export function dkReportHeaders(s: DkState): string[] {
   return ['#', 'Speaker', ...s.words.map((w) => w.text), 'Total', 'Word of the Day', 'Crutch words'];
 }
 
+const oneLine = (t: string) => t.replace(/\r?\n/g, ' ');
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** The parts shown next to a speaker's name above their notes: totals, crutch words, Word of the Day. */
+export function dkNoteFacts(r: DkReportRow): string[] {
+  return [
+    plural(r.total, 'filler'),
+    ...(r.crutchWords.length ? [`${r.crutchWords.length === 1 ? 'crutch word' : 'crutch words'}: ${r.crutchWords.join(', ')}`] : []),
+    `Word of the Day ×${r.wod}`,
+  ];
+}
+
+/** "1. Ann — 7 fillers · crutch word: um · Word of the Day ×1" */
+export function dkNoteHeading(r: DkReportRow): string {
+  return `${r.index}. ${oneLine(r.name)} — ${dkNoteFacts(r).join(' · ')}`;
+}
+
 /** Index of the first filler-word column. */
 export const FIRST_WORD_COL = 2;
 
-const oneLine = (t: string) => t.replace(/\r?\n/g, ' ');
 const cell = (t: string) => oneLine(t).replace(/\|/g, '\\|');
 
 export function dkReportTitle(s: DkState): string {
@@ -85,7 +101,7 @@ export function toDkMarkdown(s: DkState): string {
   out.push('', '## Notes & interesting language');
   const withNotes = rows.filter((r) => r.notes.trim());
   if (withNotes.length === 0) out.push('', '_No notes._');
-  for (const r of withNotes) out.push('', `### ${r.index}. ${oneLine(r.name)}`, '', r.notes.trim());
+  for (const r of withNotes) out.push('', `### ${dkNoteHeading(r)}`, '', r.notes.trim());
   return out.join('\n') + '\n';
 }
 
@@ -161,7 +177,7 @@ export async function toDkPdf(s: DkState): Promise<Blob> {
   }
   for (const r of withNotes) {
     ensure(36);
-    doc.setFont('helvetica', 'bold').setFontSize(11).text(`${r.index}. ${oneLine(r.name)}`, margin, y);
+    doc.setFont('helvetica', 'bold').setFontSize(11).text(dkNoteHeading(r), margin, y);
     y += 16;
     doc.setFont('helvetica', 'normal').setFontSize(10);
     for (const line of doc.splitTextToSize(r.notes.trim(), width) as string[]) {

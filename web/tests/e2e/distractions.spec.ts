@@ -288,3 +288,28 @@ test('layout: big tap targets and no horizontal overflow on phone and desktop', 
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `distractions-${width}.png`), fullPage: width === 1200 });
   }
 });
+
+test('summary: drop-down arrows show each speaker\'s notes; notes list totals next to each name', async ({ page }) => {
+  await open(page);
+  await select(page, 'Ann');
+  await tapWord(page, 'um', 5);
+  await page.getByLabel('Notes & interesting language', { exact: true }).fill('Lovely phrase: "the long road"');
+  await page.getByRole('tab', { name: 'Summary' }).click();
+
+  // Notes headings carry the totals, like the Timer's notes carry each time.
+  await expect(page.locator('.summary-notes h4')).toHaveText(['1. Ann5 fillerscrutch word: umWord of the Day ×0']);
+
+  const toggle = page.getByRole('button', { name: 'Show notes for Ann' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+  await toggle.click();
+  await expect(page.getByTestId('row-notes')).toHaveText('Lovely phrase: "the long road"');
+  await page.getByRole('button', { name: 'Hide notes for Ann' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /notes for Bob/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Expand all notes' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Collapse all notes' }).click();
+  await expect(page.getByTestId('row-notes')).toHaveCount(0);
+});

@@ -34,3 +34,4 @@ Spec deviations: none. No new dependencies. No existing Timer file was edited (r
 | Iteration | Change | Unit | E2E | Result |
 |---|---|---|---|---|
 | A | Defaults add "right" and "tongue click"; notes labeled "Notes & interesting language" (page, summary, exports). Tests that used "right" as their example custom word now use "actually"; expectations sized for 7 words updated to 9 (user request) | 179/179 | 40/40 | ✅ |
+| B | Summary like the Timer's: expand arrow per row with notes (+ expand/collapse all) shows them inline; notes headings show totals, crutch words and Word of the Day (page, Markdown, PDF; golden updated first); shared Chevron component (user request) | 179/179 | 41/41 | ✅ |

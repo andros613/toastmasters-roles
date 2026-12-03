@@ -15,7 +15,7 @@ A **crutch word** is a filler word one speaker used 5 or more times (shown in bo
 
 ## Notes & interesting language
 
-### 1. Ann
+### 1. Ann — 7 fillers · crutch word: um · Word of the Day ×1
 
 Strong opening.
 Watch "so" at transitions.

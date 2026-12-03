@@ -1,0 +1,22 @@
+---
+import DistractionsApp from '../../components/distractions/DistractionsApp.tsx';
+import '../../styles/global.css';
+import '../../styles/distractions.css';
+const base = import.meta.env.BASE_URL;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Distractions Keeper / Grammarian for Toastmasters: tap to count filler words per speaker, flag crutch words, track the Word of the Day, and export a report."
+    />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <title>Distractions Keeper</title>
+  </head>
+  <body>
+    <DistractionsApp client:only="react" />
+    <noscript>Distractions Keeper needs JavaScript.</noscript>
+  </body>
+</html>

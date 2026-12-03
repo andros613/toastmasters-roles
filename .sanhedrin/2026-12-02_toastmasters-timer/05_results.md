@@ -22,6 +22,7 @@
 | 18 | Table Topics naming: club slots "Table Topics: Speaker 1–3", + continues "Table Topics: Speaker 4", built-in label "Table Topics"; type line hidden when the name starts with it (user request); tests first | 120/120 | 20/20 | 0 errors | ✅ (local) |
 | 19 | Zoom backgrounds: no-logo/ (committed) and with-logo/ (README + script only; the logo stays unpublished, per user); "Download Zoom backgrounds" .zip on the Timer page, built from no-logo/ at dev/build time (user requests); test first | 120/120 | 21/21 | 0 errors | ✅ (local) |
 | 20 | Ad-hoc tab: standalone timer in memory only (never stored, summarized or exported), NOT SAVED banner + tag (also in Present) + dashed border, preset/limit editor, only one timer runs at a time, leave-page warning while it has time (user request); tests first | 126/126 | 23/23 | 0 errors | ✅ (local) |
+| 21 | Preset dropdown options show their times, e.g. "Evaluation [2:00 \| 2:30 \| 3:00]" (Timer and Ad-hoc; user request); test first | 126/126 | 24/24 | 0 errors | ✅ (local) |
 
 Visual check: screenshots with the real clock confirm the yellow background and the flashing past-END state. Under
 Playwright's fake clock, CSS transitions freeze, so the color looks stale in screenshots. Assertions use `data-phase`.

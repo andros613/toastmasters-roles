@@ -4,6 +4,10 @@ import type { Preset } from '../lib/presets';
 import type { Speaker } from '../lib/session';
 import { formatDuration, parseDuration } from '../lib/time';
 
+/** "Evaluation [2:00 | 2:30 | 3:00]": the green/yellow/red times, as on the agenda chips. */
+export const presetOptionLabel = (p: Preset) =>
+  `${p.label} [${(['green', 'yellow', 'red'] as const).map((k) => formatDuration(p.limits[k])).join(' | ')}]`;
+
 const LABEL: Record<LimitKey, string> = { green: 'Green', yellow: 'Yellow', red: 'Red', end: 'END' };
 
 interface Props {
@@ -73,7 +77,7 @@ export function SpeakerEditor({ speaker, presets, onRename, onPreset, onLimits, 
             {speaker.presetId === null && <option value="">Custom</option>}
             {presets.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label}
+                {presetOptionLabel(p)}
               </option>
             ))}
           </select>

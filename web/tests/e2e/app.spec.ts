@@ -477,3 +477,13 @@ test('ad-hoc timer: only one timer runs at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('app-error')).toContainText('Stop the ad-hoc timer first');
 });
+
+test('preset dropdown shows each preset\'s green/yellow/red times', async ({ page }) => {
+  await open(page);
+  await addSpeaker(page, 'Ann');
+  const preset = page.getByLabel('Preset', { exact: true });
+  await expect(preset.locator('option[value="evaluation"]')).toHaveText('Evaluation [2:00 | 2:30 | 3:00]');
+  await expect(preset.locator('option[value="table-topics"]')).toHaveText('Table Topics [1:00 | 1:30 | 2:00]');
+  await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await expect(page.getByLabel('Preset', { exact: true }).locator('option[value="prepared"]')).toHaveText('Prepared speech [5:00 | 6:00 | 7:00]');
+});

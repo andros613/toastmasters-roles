@@ -463,6 +463,9 @@ test('ad-hoc timer: only one timer runs at a time', async ({ page }) => {
   await addSpeaker(page, 'Ann');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('tab', { name: 'Ad-hoc' }).click();
+  await page.clock.runFor(3_000);
+  await expect(page.getByRole('tab', { name: /^Timer/ }).getByTestId('tab-time')).toHaveText('0:03');
+  await expect(page.getByRole('tab', { name: 'Ad-hoc' }).getByTestId('tab-time')).toHaveCount(0); // not on the current tab
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('app-error')).toContainText('Stop the meeting timer first');
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
@@ -473,7 +476,12 @@ test('ad-hoc timer: only one timer runs at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByRole('tab', { name: /Ad-hoc/ })).toBeVisible();
   await page.getByRole('tab', { name: /^Timer/ }).click();
-  await expect(page.getByRole('tab', { name: /Ad-hoc ●/ })).toBeVisible();
+  // The other tab shows the running time (not just a dot), colored by phase.
+  await page.clock.runFor(65_000);
+  const adhocTab = page.getByRole('tab', { name: /Ad-hoc/ });
+  await expect(adhocTab.getByTestId('tab-time')).toHaveText('1:05');
+  await expect(adhocTab.getByTestId('tab-time')).toHaveAttribute('data-phase', 'green');
+  await expect(adhocTab).not.toContainText('●');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('app-error')).toContainText('Stop the ad-hoc timer first');
 });

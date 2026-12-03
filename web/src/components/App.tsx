@@ -5,6 +5,7 @@ import { STORAGE_KEY, loadSession, saveSession } from '../lib/storage';
 import { describeTemplate } from './ConfigPanel';
 import { loadTemplate, startNewMeeting, templateYaml } from '../lib/template';
 import { formatDuration } from '../lib/time';
+import { phaseAt } from '../lib/limits';
 import { BigTimer } from './BigTimer';
 import { AdHocPanel } from './AdHocPanel';
 import { newAdHoc, adHocStart, adHocStop, type AdHoc } from '../lib/adhoc';
@@ -217,7 +218,17 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
         {(['timer', 'adhoc', 'summary', 'config'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {TAB_LABEL[t]}
-            {tab !== t && ((t === 'timer' && running) || (t === 'adhoc' && isRunning(adhoc))) ? ' ●' : ''}
+            {(() => {
+              // On the other tab, show the running timer's time, colored by phase.
+              const sp = t === 'timer' ? running : t === 'adhoc' && isRunning(adhoc) ? adhoc : undefined;
+              if (tab === t || !sp) return null;
+              const sec = elapsedSec(sp, now);
+              return (
+                <span className={`tab-time phase-${phaseAt(sp.limits, sec)}`} data-testid="tab-time" data-phase={phaseAt(sp.limits, sec)}>
+                  {formatDuration(sec)}
+                </span>
+              );
+            })()}
           </button>
         ))}
       </nav>

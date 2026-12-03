@@ -89,6 +89,14 @@ header.top .meeting label { min-width: 160px; }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
 .tabs button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 14px; }
+.tab-time {
+  margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: var(--neutral); color: #fff;
+}
+.tab-time.phase-green { background: var(--soft-green); color: #111; }
+.tab-time.phase-yellow { background: var(--soft-yellow); color: #111; }
+.tab-time.phase-red { background: var(--soft-red); color: #111; }
+.tab-time.phase-end { background: #000; color: var(--card-yellow); box-shadow: 0 0 0 2px var(--soft-red); }
 .tabs button[aria-selected="true"] { border-bottom-color: var(--accent); font-weight: 600; }
 
 .timer-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }

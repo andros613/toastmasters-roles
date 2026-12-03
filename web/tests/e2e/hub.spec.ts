@@ -5,6 +5,7 @@ test('hub: lists the roles and links to the Timer; says it is unofficial', async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Toastmasters Roles');
   const timer = page.getByRole('link', { name: /Timer/ });
   await expect(timer).toHaveAttribute('href', '/toastmasters-roles/timer/');
+  await expect(page.getByRole('link', { name: /Distractions Keeper/ })).toHaveAttribute('href', '/toastmasters-roles/distractions/');
   await expect(page.locator('footer')).toContainText('Unofficial');
   await expect(page.locator('footer')).toContainText('not affiliated with or endorsed by Toastmasters International');
   await timer.click();

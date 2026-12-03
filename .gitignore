@@ -8,3 +8,4 @@ zoom-backgrounds/logo/
 zoom-backgrounds/with-logo/*
 !zoom-backgrounds/with-logo/README.md
 web/public/downloads/
+.claude/

@@ -11,6 +11,7 @@ import {
 import { DK_STORAGE_KEY, loadDistractions, saveDistractions } from '../../lib/distractions-storage';
 import { loadTemplate, templateYaml, type Template } from '../../lib/template';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { UNOFFICIAL } from '../../lib/site';
 import { Counter } from './Counter';
 import { DkSettings } from './DkSettings';
 import { DkSpeakerList } from './DkSpeakerList';
@@ -184,7 +185,7 @@ function KeeperApp({ initial, initialWarning, canSave }: { initial: DkState; ini
       <header className="top">
         <div className="dk-title">
           <a className="dk-back" href={base}>
-            ← Timer
+            ← All roles
           </a>
           <h1>Distractions Keeper</h1>
           <span className="muted dk-subtitle">Grammarian: filler words, crutch words and the Word of the Day</span>
@@ -289,6 +290,7 @@ function KeeperApp({ initial, initialWarning, canSave }: { initial: DkState; ini
 
       <footer className="muted">
         Everything is saved in this browser only, separately from the Timer. Export your report before clearing site data.
+        <p className="unofficial">{UNOFFICIAL}</p>
       </footer>
     </div>
   );

@@ -6,7 +6,7 @@ Live at **https://andros613.com/toastmasters-roles/**.
 | Role | Page | Status |
 |---|---|---|
 | Timer | [/timer/](https://andros613.com/toastmasters-roles/timer/) | Live |
-| Distractions Keeper / Grammarian | | In progress |
+| Distractions Keeper / Grammarian | [/distractions/](https://andros613.com/toastmasters-roles/distractions/) | New |
 
 Unofficial tool, not affiliated with or endorsed by Toastmasters International.
 
@@ -33,6 +33,18 @@ A big, color-coded speech timer for the Toastmasters **Timer** role.
   [club agenda](examples/club-meeting.yaml), your own saved YAML, or empty.
 - **Privacy:** everything is saved in your browser (localStorage) only. Nothing is sent to a server. **Clear & start
   new meeting** wipes it after a confirmation. Clearing site data also wipes it, so export your report first.
+
+## Distractions Keeper
+
+For the **Grammarian / Distractions Keeper** role: select the speaker, then tap a word each time you hear it.
+
+- Big tap tiles for each filler word (default: uh, um, so, and, you know, like, basically), each with a **−**, plus
+  **Undo last tap**.
+- A word heard **5 or more times** is highlighted as a **crutch word** (the threshold is a setting).
+- A separate **Word of the Day** counter, with the word and its meaning shown at the top.
+- Notes per speaker; a **Summary** table and **Markdown/PDF** export.
+- Speakers start from the Timer's default meeting setup; filler words, threshold and Word of the Day are set on the
+  page under **Settings**. Saved in this browser only, separately from the Timer.
 
 ## Built-in presets
 

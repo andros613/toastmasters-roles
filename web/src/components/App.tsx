@@ -5,6 +5,7 @@ import { STORAGE_KEY, loadSession, saveSession } from '../lib/storage';
 import { describeTemplate } from './ConfigPanel';
 import { loadTemplate, startNewMeeting, templateYaml } from '../lib/template';
 import { formatDuration } from '../lib/time';
+import { UNOFFICIAL } from '../lib/site';
 import { phaseAt } from '../lib/limits';
 import { BigTimer } from './BigTimer';
 import { AdHocPanel } from './AdHocPanel';
@@ -16,8 +17,6 @@ import { SpeakerEditor } from './SpeakerEditor';
 import { SpeakerList } from './SpeakerList';
 import { Summary } from './Summary';
 
-export const UNOFFICIAL =
-  'Unofficial tool, not affiliated with or endorsed by Toastmasters International. Open source by andros613.';
 const ZOOM_ZIP = 'downloads/toastmasters-timer_zoom-backgrounds.zip';
 const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-roles/tree/main/zoom-backgrounds/with-logo#readme';
 

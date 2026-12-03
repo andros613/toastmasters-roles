@@ -42,12 +42,13 @@ async function tapWord(page: Page, word: string, times = 1) {
   for (let i = 0; i < times; i++) await tile(page, word).getByTestId('tap').click();
 }
 
-test('opens with the default club meeting and links back to the Timer', async ({ page }) => {
+test('opens with the default club meeting and links back to all roles', async ({ page }) => {
   await open(page, { club: true });
   await expect(page).toHaveTitle('Distractions Keeper');
   await expect(page.getByTestId('dk-speaker-row')).toHaveCount(15);
   await expect(page.getByTestId('dk-speaker-row').first()).toHaveAttribute('data-name', 'Toastmaster');
-  await expect(page.getByRole('link', { name: '← Timer' })).toHaveAttribute('href', '/toastmasters-timer/');
+  await expect(page.getByRole('link', { name: '← All roles' })).toHaveAttribute('href', '/toastmasters-roles/');
+  await expect(page.locator('footer').last()).toContainText('not affiliated with or endorsed by Toastmasters International');
   for (const w of ['uh', 'um', 'so', 'and', 'you know', 'like', 'basically']) await expect(tile(page, w)).toBeVisible();
   // Visiting this page does not touch the Timer's own data.
   expect(await page.evaluate(() => localStorage.getItem('toastmasters-timer:v1'))).toBeNull();

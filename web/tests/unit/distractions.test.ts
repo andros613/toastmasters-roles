@@ -43,7 +43,7 @@ const tap = (id: string, target: string): DkAction => ({ type: 'tap', id, target
 
 describe('defaults', () => {
   it('has the user-requested filler words and a crutch threshold of 5', () => {
-    expect(DEFAULT_FILLER_WORDS.map((w) => w.text)).toEqual(['uh', 'um', 'so', 'and', 'you know', 'like', 'basically']);
+    expect(DEFAULT_FILLER_WORDS.map((w) => w.text)).toEqual(['uh', 'um', 'so', 'and', 'you know', 'like', 'basically', 'right', 'tongue click']);
     expect(CRUTCH_THRESHOLD_DEFAULT).toBe(5);
   });
 
@@ -86,7 +86,7 @@ describe('startDistractionsMeeting', () => {
   it('keeps the filler words and threshold, but not the Word of the Day', () => {
     let prev = run(
       base(),
-      { type: 'addWord', id: 'w1', text: 'right' },
+      { type: 'addWord', id: 'w1', text: 'actually' },
       { type: 'setCrutchThreshold', value: 3 },
       { type: 'setWordOfTheDay', word: 'ebullient' },
     );
@@ -178,16 +178,16 @@ describe('crutch words', () => {
 
 describe('filler words', () => {
   it('adds a trimmed word', () => {
-    const s = dkReducer(base(), { type: 'addWord', id: 'w1', text: '  right  ' });
-    expect(s.words.at(-1)).toEqual({ id: 'w1', text: 'right' });
+    const s = dkReducer(base(), { type: 'addWord', id: 'w1', text: '  actually  ' });
+    expect(s.words.at(-1)).toEqual({ id: 'w1', text: 'actually' });
   });
 
   it('rejects empty, too long, duplicate and reserved words', () => {
     expect(() => dkReducer(base(), { type: 'addWord', id: 'w1', text: '  ' })).toThrow(/cannot be empty/);
     expect(() => dkReducer(base(), { type: 'addWord', id: 'w1', text: 'x'.repeat(41) })).toThrow(/40 characters/);
     expect(() => dkReducer(base(), { type: 'addWord', id: 'w1', text: 'UM' })).toThrow(/already in the list/);
-    expect(() => dkReducer(base(), { type: 'addWord', id: WOD_TARGET, text: 'right' })).toThrow(/reserved/);
-    expect(() => dkReducer(base(), { type: 'addWord', id: 'um', text: 'right' })).toThrow(/already exists/);
+    expect(() => dkReducer(base(), { type: 'addWord', id: WOD_TARGET, text: 'actually' })).toThrow(/reserved/);
+    expect(() => dkReducer(base(), { type: 'addWord', id: 'um', text: 'actually' })).toThrow(/already exists/);
   });
 
   it('rename keeps counts; renaming to a duplicate throws', () => {
@@ -280,7 +280,7 @@ describe('meeting settings', () => {
       tap('a', 'um'),
       { type: 'untap', id: 'a', target: 'um' },
       { type: 'undo', id: 'a' },
-      { type: 'addWord', id: 'w1', text: 'right' },
+      { type: 'addWord', id: 'w1', text: 'actually' },
       { type: 'renameWord', id: 'uh', text: 'uhh' },
       { type: 'moveWord', id: 'um', delta: 1 },
       { type: 'removeWord', id: 'um', discardCounts: true },

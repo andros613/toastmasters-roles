@@ -17,7 +17,7 @@ function sample(): DkState {
     { id: 'a', name: 'Ann' },
     { id: 'b', name: 'Bob' },
   ]);
-  s = dkReducer(s, { type: 'addWord', id: 'w1', text: 'right' });
+  s = dkReducer(s, { type: 'addWord', id: 'w1', text: 'actually' });
   s = dkReducer(s, { type: 'tap', id: 'a', target: 'um' });
   s = dkReducer(s, { type: 'tap', id: 'a', target: 'w1' });
   s = dkReducer(s, { type: 'tap', id: 'b', target: WOD_TARGET });

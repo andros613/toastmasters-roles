@@ -88,7 +88,7 @@ export function DkSummary({ state }: { state: DkState }) {
       </div>
       {rows.some((r) => r.notes.trim()) && (
         <div className="summary-notes">
-          <h3>Notes</h3>
+          <h3>Notes &amp; interesting language</h3>
           {rows
             .filter((r) => r.notes.trim())
             .map((r) => (

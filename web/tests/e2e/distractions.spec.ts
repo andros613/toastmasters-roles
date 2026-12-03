@@ -49,7 +49,10 @@ test('opens with the default club meeting and links back to all roles', async ({
   await expect(page.getByTestId('dk-speaker-row').first()).toHaveAttribute('data-name', 'Toastmaster');
   await expect(page.getByRole('link', { name: '← All roles' })).toHaveAttribute('href', '/toastmasters-roles/');
   await expect(page.locator('footer').last()).toContainText('not affiliated with or endorsed by Toastmasters International');
-  for (const w of ['uh', 'um', 'so', 'and', 'you know', 'like', 'basically']) await expect(tile(page, w)).toBeVisible();
+  for (const w of ['uh', 'um', 'so', 'and', 'you know', 'like', 'basically', 'right', 'tongue click']) {
+    await expect(tile(page, w)).toBeVisible();
+  }
+  await expect(page.getByLabel('Notes & interesting language')).toBeVisible();
   // Visiting this page does not touch the Timer's own data.
   expect(await page.evaluate(() => localStorage.getItem('toastmasters-timer:v1'))).toBeNull();
 });
@@ -113,13 +116,13 @@ test('persistence: counts, notes and the Word of the Day survive a reload', asyn
   await open(page);
   await select(page, 'Bob');
   await tapWord(page, 'like', 3);
-  await page.getByLabel('Notes', { exact: true }).fill('Great phrase: "the long road"');
+  await page.getByLabel('Notes & interesting language', { exact: true }).fill('Great phrase: "the long road"');
   await page.getByRole('tab', { name: 'Settings' }).click();
   await page.getByLabel('Word of the Day', { exact: true }).fill('ebullient');
   await page.reload();
   await expect(page.getByLabel('Speaker name', { exact: true })).toHaveValue('Bob');
   await expect(tile(page, 'like').getByTestId('count')).toHaveText('3');
-  await expect(page.getByLabel('Notes', { exact: true })).toHaveValue('Great phrase: "the long road"');
+  await expect(page.getByLabel('Notes & interesting language', { exact: true })).toHaveValue('Great phrase: "the long road"');
   await expect(page.getByTestId('wod-banner')).toContainText('ebullient');
   expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), KEY))!).version).toBe(1);
 });
@@ -129,7 +132,7 @@ test('settings: add, rename and remove filler words; threshold', async ({ page }
   await tapWord(page, 'um', 2);
   await page.getByRole('tab', { name: 'Settings' }).click();
 
-  await page.getByLabel('New filler word', { exact: true }).fill('right');
+  await page.getByLabel('New filler word', { exact: true }).fill('actually');
   await page.getByRole('button', { name: 'Add word' }).click();
   await expect(page.getByLabel('New filler word', { exact: true })).toHaveValue('');
 
@@ -145,7 +148,7 @@ test('settings: add, rename and remove filler words; threshold', async ({ page }
   await page.getByLabel('Crutch word threshold', { exact: true }).fill('2');
 
   await page.getByRole('tab', { name: 'Count' }).click();
-  await expect(tile(page, 'right')).toBeVisible();
+  await expect(tile(page, 'actually')).toBeVisible();
   await expect(tile(page, 'umm').getByTestId('count')).toHaveText('2');
   await expect(tile(page, 'umm')).toContainText('crutch word');
 
@@ -196,7 +199,7 @@ test('summary and exports flag crutch words', async ({ page }) => {
   await open(page);
   await select(page, 'Ann');
   await tapWord(page, 'uh', 6);
-  await page.getByLabel('Notes', { exact: true }).fill('Clear voice');
+  await page.getByLabel('Notes & interesting language', { exact: true }).fill('Clear voice');
   await page.getByRole('tab', { name: 'Summary' }).click();
   const table = page.getByTestId('dk-summary-table');
   await expect(table.locator('tbody tr').first()).toContainText('Ann');
@@ -237,21 +240,21 @@ test('invalid stored data: error screen, raw data kept until Clear', async ({ pa
 test('clear & start new meeting: asks first, clears counts, keeps the filler words', async ({ page }) => {
   await open(page);
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByLabel('New filler word', { exact: true }).fill('right');
+  await page.getByLabel('New filler word', { exact: true }).fill('actually');
   await page.getByRole('button', { name: 'Add word' }).click();
   await page.getByRole('tab', { name: 'Count' }).click();
-  await tapWord(page, 'right', 2);
+  await tapWord(page, 'actually', 2);
 
   await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
-  await expect(tile(page, 'right').getByTestId('count')).toHaveText('2');
+  await expect(tile(page, 'actually').getByTestId('count')).toHaveText('2');
 
   await page.getByRole('button', { name: 'Clear & start new meeting' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete everything' }).click();
-  await expect(tile(page, 'right').getByTestId('count')).toHaveText('0');
+  await expect(tile(page, 'actually').getByTestId('count')).toHaveText('0');
   await expect(page.getByTestId('dk-speaker-row')).toHaveText([/^Ann/, /^Bob/]);
   await page.reload();
-  await expect(tile(page, 'right').getByTestId('count')).toHaveText('0');
+  await expect(tile(page, 'actually').getByTestId('count')).toHaveText('0');
 });
 
 test('layout: big tap targets and no horizontal overflow on phone and desktop', async ({ page }) => {
@@ -270,7 +273,7 @@ test('layout: big tap targets and no horizontal overflow on phone and desktop', 
     const heights = await page
       .locator('[data-testid="word-tile"] [data-testid="tap"], [data-testid="wod-tile"] [data-testid="tap"]')
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-    expect(heights.length).toBe(8);
+    expect(heights.length).toBe(10); // 9 filler words + Word of the Day;
     for (const h of heights) expect(h, `tap target height at ${width}px`).toBeGreaterThanOrEqual(44);
     const minus = await page.locator('[data-testid="untap"]').first().evaluate((e) => e.getBoundingClientRect().height);
     expect(minus, `− button height at ${width}px`).toBeGreaterThanOrEqual(36);

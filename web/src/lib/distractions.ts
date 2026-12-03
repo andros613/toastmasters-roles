@@ -61,6 +61,8 @@ export const DEFAULT_FILLER_WORDS: readonly FillerWord[] = Object.freeze(
     ['you-know', 'you know'],
     ['like', 'like'],
     ['basically', 'basically'],
+    ['right', 'right'],
+    ['tongue-click', 'tongue click'],
   ].map(([id, text]) => Object.freeze({ id, text })),
 );
 

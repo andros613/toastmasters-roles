@@ -28,3 +28,9 @@ Spec deviations: none. No new dependencies. No existing Timer file was edited (r
   (update that one expectation).
 - Manual check on a real phone (Safari iOS): tap feedback and that double-tap does not zoom (`touch-action:
   manipulation` is set).
+
+## Later iterations (main session)
+
+| Iteration | Change | Unit | E2E | Result |
+|---|---|---|---|---|
+| A | Defaults add "right" and "tongue click"; notes labeled "Notes & interesting language" (page, summary, exports). Tests that used "right" as their example custom word now use "actually"; expectations sized for 7 words updated to 9 (user request) | 179/179 | 40/40 | ✅ |

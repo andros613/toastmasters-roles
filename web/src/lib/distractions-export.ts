@@ -82,7 +82,7 @@ export function toDkMarkdown(s: DkState): string {
     ];
     out.push(`| ${cells.join(' | ')} |`);
   }
-  out.push('', '## Notes');
+  out.push('', '## Notes & interesting language');
   const withNotes = rows.filter((r) => r.notes.trim());
   if (withNotes.length === 0) out.push('', '_No notes._');
   for (const r of withNotes) out.push('', `### ${r.index}. ${oneLine(r.name)}`, '', r.notes.trim());
@@ -153,7 +153,7 @@ export async function toDkPdf(s: DkState): Promise<Blob> {
   };
 
   ensure(24);
-  doc.setFont('helvetica', 'bold').setFontSize(14).text('Notes', margin, y);
+  doc.setFont('helvetica', 'bold').setFontSize(14).text('Notes & interesting language', margin, y);
   y += 22;
   const withNotes = rows.filter((r) => r.notes.trim());
   if (withNotes.length === 0) {

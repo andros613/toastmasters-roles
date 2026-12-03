@@ -8,12 +8,12 @@ _Example:_ Her ebullient welcome set the tone.
 
 A **crutch word** is a filler word one speaker used 5 or more times (shown in bold).
 
-| # | Speaker | uh | um | so | and | you know | like | basically | Total | Word of the Day | Crutch words |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Ann | 2 | **5** | 0 | 0 | 0 | 0 | 0 | 7 | 1 | um |
-| 2 | Bob | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | — |
+| # | Speaker | uh | um | so | and | you know | like | basically | right | tongue click | Total | Word of the Day | Crutch words |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Ann | 2 | **5** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 1 | um |
+| 2 | Bob | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | — |
 
-## Notes
+## Notes & interesting language
 
 ### 1. Ann
 

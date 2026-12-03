@@ -28,8 +28,8 @@ describe('distractions report', () => {
   it('rows hold counts, totals and crutch words', () => {
     const [ann, bob] = dkReportRows(fixture());
     expect(ann).toMatchObject({ index: 1, name: 'Ann', total: 7, wod: 1, crutchWords: ['um'] });
-    expect(ann.counts).toEqual([2, 5, 0, 0, 0, 0, 0]);
-    expect(ann.crutch).toEqual([false, true, false, false, false, false, false]);
+    expect(ann.counts).toEqual([2, 5, 0, 0, 0, 0, 0, 0, 0]);
+    expect(ann.crutch).toEqual([false, true, false, false, false, false, false, false, false]);
     expect(bob).toMatchObject({ total: 1, wod: 0, crutchWords: [] });
   });
 

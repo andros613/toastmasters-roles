@@ -142,12 +142,12 @@ export function Counter({ state, speaker: sp, dispatch }: Props) {
       </div>
 
       <div className="field">
-        <label htmlFor="dk-notes">Notes</label>
+        <label htmlFor="dk-notes">Notes &amp; interesting language</label>
         <textarea
           id="dk-notes"
           rows={4}
           value={sp.notes}
-          placeholder="Grammar notes, good phrases…"
+          placeholder="Interesting words and phrases, good language, grammar slips…"
           onChange={(e) => dispatch({ type: 'setNotes', id: sp.id, notes: e.target.value })}
         />
       </div>

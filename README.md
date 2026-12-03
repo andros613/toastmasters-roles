@@ -1,19 +1,38 @@
-# Toastmasters Timer
+# Toastmasters Roles
+
+Browser tools for the people running a Toastmasters meeting, one page per role.
+Live at **https://andros613.com/toastmasters-roles/**.
+
+| Role | Page | Status |
+|---|---|---|
+| Timer | [/timer/](https://andros613.com/toastmasters-roles/timer/) | Live |
+| Distractions Keeper / Grammarian | | In progress |
+
+Unofficial tool, not affiliated with or endorsed by Toastmasters International.
+
+## Timer
 
 A big, color-coded speech timer for the Toastmasters **Timer** role.
-Live at **https://andros613.com/toastmasters-timer/**.
 
-- Add speakers on the fly: **+** inserts directly below the selected speaker with the same timing (or the preset's
-  `next`, e.g. Table Topics Master → Table Topics). Each speaker has green / yellow / red / END marks.
-- Full-width timer that turns green, yellow and red at each mark and flashes past END; **Present** goes fullscreen.
-- Start/Stop (or the Space key) records each speaker's time; Stop then Start adds to the same total.
-- Notes per speaker; **Summary** with under / on time / over / past END; export to **Markdown** or **PDF**.
-- Timings from the web UI or a **YAML config** ([schema](https://andros613.com/toastmasters-timer/timings.schema.json),
-  [example](examples/meeting.yaml), [club agenda](examples/club-meeting.yaml)).
-- New meetings (first visit and **Clear & start new meeting**) start from a default setup: the built-in
-  [club agenda](examples/club-meeting.yaml), your own saved YAML, or empty (set in Advanced setup, linked at the bottom of the page).
-- Everything is saved in your browser (localStorage) only. Nothing is sent to a server. **Clear & start new meeting**
-  wipes it after a confirmation. Clearing site data also wipes it, so export your report first.
+- **Agenda:** the speaker list doubles as the meeting agenda, with green/yellow/red chips per speaker. **+** inserts
+  directly below the selected speaker with the same timing (or the preset's `next`, e.g. Table Topics Master → Table
+  Topics). Each speaker's **⋯** menu moves or deletes them.
+- **Big timer:** turns green, yellow and red at each mark, and black with an OVER TIME badge past END. It stays on
+  screen beside the agenda; **Present** goes fullscreen.
+- **Timing:** Start/Stop (or the Space key) records each speaker's time; Stop then Start adds to the same total. Reset
+  asks first.
+- **Ad-hoc tab:** a quick timer outside the agenda, clearly marked NOT SAVED and never stored or exported.
+- **Summary:** under / on time / over / past END per speaker, with each speaker's notes; export to **Markdown** or
+  **PDF**.
+- **Zoom backgrounds:** green, yellow, red and over-time images, downloadable from the Timer page (see
+  [zoom-backgrounds/](zoom-backgrounds/)).
+- **Setup:** timings from the web UI or a **YAML config** in **Advanced setup** (linked at the bottom of the page;
+  [schema](https://andros613.com/toastmasters-roles/timings.schema.json), [example](examples/meeting.yaml),
+  [club agenda](examples/club-meeting.yaml)). Apply shows the list of changes and asks before changing anything.
+- **New meetings** (first visit and **Clear & start new meeting**) start from a default setup: the built-in
+  [club agenda](examples/club-meeting.yaml), your own saved YAML, or empty.
+- **Privacy:** everything is saved in your browser (localStorage) only. Nothing is sent to a server. **Clear & start
+  new meeting** wipes it after a confirmation. Clearing site data also wipes it, so export your report first.
 
 ## Built-in presets
 
@@ -29,7 +48,7 @@ END defaults to red + 30 seconds (`endGrace` in the YAML).
 ## YAML config
 
 ```yaml
-# yaml-language-server: $schema=https://andros613.com/toastmasters-timer/timings.schema.json
+# yaml-language-server: $schema=https://andros613.com/toastmasters-roles/timings.schema.json
 version: 1
 presets:
   - { id: humorous, label: Humorous speech, green: "5:00", yellow: "6:00", red: "7:00" }
@@ -53,7 +72,7 @@ Requires Node 22+.
 
 ```sh
 make install   # npm ci + Playwright Chromium
-make dev       # http://localhost:4321/toastmasters-timer/
+make dev       # http://localhost:4321/toastmasters-roles/ (Timer at /timer/)
 make test      # unit tests (vitest)
 make e2e       # browser tests (Playwright) against the production build
 make build     # astro check + build
@@ -61,6 +80,6 @@ make schema    # regenerate web/public/timings.schema.json from the zod schema
 ```
 
 Logic lives in `web/src/lib/` (pure TypeScript, unit-tested); the React UI is in `web/src/components/`.
-Planning docs: `.sanhedrin/2026-12-02_toastmasters-timer/`.
+Planning docs: `.sanhedrin/` (one folder per feature).
 
 Deployed to GitHub Pages by `.github/workflows/deploy-site.yml` on every push to `main`, after the tests pass.

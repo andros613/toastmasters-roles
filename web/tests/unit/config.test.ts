@@ -189,7 +189,7 @@ describe('configToYaml', () => {
     let s = applyConfig(newSession('2026-12-02'), parseConfigYaml(EXAMPLE), () => crypto.randomUUID());
     s = reducer(s, { type: 'setLimits', id: s.speakers[0].id, limits: { green: 10, yellow: 20, red: 30, end: 31 } });
     const yaml = configToYaml(s);
-    expect(yaml).toMatch(/^# yaml-language-server: \$schema=https:\/\/andros613\.com\/toastmasters-timer\/timings\.schema\.json/);
+    expect(yaml).toMatch(/^# yaml-language-server: \$schema=https:\/\/andros613\.com\/toastmasters-roles\/timings\.schema\.json/);
     const back = parseConfigYaml(yaml);
     expect(back.presets).toEqual(s.presets);
     expect(back.speakers.map((x) => [x.name, x.limits])).toEqual(s.speakers.map((x) => [x.name, x.limits]));

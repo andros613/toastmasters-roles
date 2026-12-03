@@ -16,8 +16,10 @@ import { SpeakerEditor } from './SpeakerEditor';
 import { SpeakerList } from './SpeakerList';
 import { Summary } from './Summary';
 
+export const UNOFFICIAL =
+  'Unofficial tool, not affiliated with or endorsed by Toastmasters International. Open source by andros613.';
 const ZOOM_ZIP = 'downloads/toastmasters-timer_zoom-backgrounds.zip';
-const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme';
+const WITH_LOGO_HELP = 'https://github.com/andros613/toastmasters-roles/tree/main/zoom-backgrounds/with-logo#readme';
 
 type Tab = 'timer' | 'adhoc' | 'summary' | 'config';
 const TAB_LABEL: Record<Exclude<Tab, 'config'>, string> = { timer: 'Timer', adhoc: 'Ad-hoc', summary: 'Summary' };
@@ -180,7 +182,12 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
   return (
     <div className="app">
       <header className="top">
-        <h1>Toastmasters Timer</h1>
+        <div>
+          <a className="all-roles" href={import.meta.env.BASE_URL}>
+            ← All roles
+          </a>
+          <h1>Toastmasters Timer</h1>
+        </div>
         <div className="row wrap meeting">
           <label>
             <span>Meeting title</span>
@@ -379,6 +386,7 @@ function TimerApp({ initial, initialStorageError }: { initial: Session; initialS
             </button>
           </>
         )}
+        <p className="unofficial">{UNOFFICIAL}</p>
       </footer>
     </div>
   );

@@ -9,7 +9,7 @@ import { BUILTIN_PRESETS, DEFAULT_END_GRACE, clonePresets, type Preset } from '.
 import { DATE_RE, elapsedSec, type Session, type Speaker } from './session';
 import { formatDuration, parseDuration } from './time';
 
-export const SCHEMA_URL = 'https://andros613.com/toastmasters-timer/timings.schema.json';
+export const SCHEMA_URL = 'https://andros613.com/toastmasters-roles/timings.schema.json';
 
 // ---------------------------------------------------------------- schema
 
@@ -70,7 +70,7 @@ export const ConfigSchema = z
   .meta({
     title: 'Toastmasters Timer config',
     description:
-      'Timings for https://andros613.com/toastmasters-timer/. Limits must satisfy 0 < green < yellow < red < end ' +
+      'Timings for https://andros613.com/toastmasters-roles/. Limits must satisfy 0 < green < yellow < red < end ' +
       '(checked by the app; JSON Schema cannot express it). Built-in presets: icebreaker, prepared, table-topics, evaluation.',
   });
 

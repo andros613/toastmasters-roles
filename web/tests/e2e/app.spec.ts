@@ -15,7 +15,7 @@ async function startEmpty(page: Page) {
 async function open(page: Page, { empty = true } = {}) {
   if (empty) await startEmpty(page);
   await page.clock.install({ time: T0 });
-  await page.goto('./');
+  await page.goto('timer/');
   await expect(page.getByRole('heading', { name: 'Toastmasters Timer' })).toBeVisible();
 }
 
@@ -172,7 +172,7 @@ test('invalid stored data: error screen, raw data kept until Clear', async ({ pa
       sessionStorage.setItem('seeded', '1');
     }
   });
-  await page.goto('./');
+  await page.goto('timer/');
   await expect(page.getByRole('heading', { name: 'Saved data could not be loaded' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download raw data' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('toastmasters-timer:v1'))).toBe('{broken');
@@ -431,7 +431,7 @@ test('timer page: "Download Zoom backgrounds" gives a zip of the four logo-free 
   // The logo versions are not published; the page points to the script that makes them.
   await expect(page.getByRole('link', { name: /with the Toastmasters logo/i })).toHaveAttribute(
     'href',
-    'https://github.com/andros613/toastmasters-timer/tree/main/zoom-backgrounds/with-logo#readme',
+    'https://github.com/andros613/toastmasters-roles/tree/main/zoom-backgrounds/with-logo#readme',
   );
 });
 

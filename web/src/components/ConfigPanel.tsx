@@ -91,7 +91,7 @@ export function ConfigPanel({ session, onApply }: Props) {
         Speakers whose names stay the same keep their recorded times and notes; speakers you remove from the YAML are
         removed. You'll see the list of changes and confirm before anything happens. Format:{' '}
         <a href={`${base}timings.schema.json`}>JSON Schema</a> ·{' '}
-        <a href="https://github.com/andros613/toastmasters-timer/blob/main/examples/meeting.yaml">example</a>.
+        <a href="https://github.com/andros613/toastmasters-roles/blob/main/examples/meeting.yaml">example</a>.
       </p>
       <div className="field block">
         <label htmlFor="config-yaml">Config YAML</label>

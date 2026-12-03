@@ -10,8 +10,8 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) (it insta
 packages the script needs automatically). Then run:
 
 ```bash
-git clone https://github.com/andros613/toastmasters-timer.git
-cd toastmasters-timer
+git clone https://github.com/andros613/toastmasters-roles.git
+cd toastmasters-roles
 uv run zoom-backgrounds/make_backgrounds.py --with-logo
 ```
 

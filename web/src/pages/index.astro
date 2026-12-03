@@ -1,18 +1,66 @@
 ---
-import App from '../components/App.tsx';
 import '../styles/global.css';
 const base = import.meta.env.BASE_URL;
+
+interface Role {
+  title: string;
+  href: string;
+  description: string;
+}
+
+// One page per meeting role. Each role's page saves its own data in the browser.
+const roles: Role[] = [
+  {
+    title: 'Timer',
+    href: `${base}timer/`,
+    description:
+      'A big, color-coded speech timer with the meeting agenda, notes, an ad-hoc timer, Zoom backgrounds, and Markdown/PDF reports.',
+  },
+];
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A big, color-coded speech timer for the Toastmasters Timer role, with notes and Markdown/PDF reports." />
+    <meta name="description" content="Tools for Toastmasters meeting roles: Timer, with more roles coming." />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <title>Toastmasters Timer</title>
+    <title>Toastmasters Roles</title>
   </head>
   <body>
-    <App client:only="react" />
-    <noscript>Toastmasters Timer needs JavaScript.</noscript>
+    <main class="hub">
+      <h1>Toastmasters Roles</h1>
+      <p class="muted">Tools for the people running a Toastmasters meeting. Pick your role:</p>
+      <div class="role-grid">
+        {roles.map((r) => (
+          <a class="role-card" href={r.href}>
+            <h2>{r.title}</h2>
+            <p>{r.description}</p>
+            <span class="role-open">Open →</span>
+          </a>
+        ))}
+      </div>
+      <footer class="muted">
+        <p>Everything runs in your browser; nothing is sent to a server.</p>
+        <p class="unofficial">
+          Unofficial tool, not affiliated with or endorsed by Toastmasters International. Open source by andros613
+          (<a href="https://github.com/andros613/toastmasters-roles">GitHub</a>).
+        </p>
+      </footer>
+    </main>
   </body>
 </html>
+
+<style>
+  .hub { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
+  .hub h1 { margin: 0 0 6px; }
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 20px 0 32px; }
+  .role-card {
+    display: flex; flex-direction: column; gap: 6px; padding: 18px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    color: var(--ink); text-decoration: none;
+  }
+  .role-card:hover { border-color: var(--accent); }
+  .role-card h2 { margin: 0; font-size: 1.25rem; }
+  .role-card p { margin: 0; color: var(--muted); }
+  .role-open { margin-top: auto; color: var(--accent); font-weight: 600; }
+</style>

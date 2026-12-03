@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://andros613.com/toastmasters-timer/timings.schema.json
+# yaml-language-server: $schema=https://andros613.com/toastmasters-roles/timings.schema.json
 #
 # Club meeting agenda. Load it via Advanced setup (link at the bottom of the page) → Import file…
 # (or paste and Apply), then type each person's name over the role name on the day. Theme and

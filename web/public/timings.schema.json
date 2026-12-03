@@ -204,6 +204,6 @@
   ],
   "additionalProperties": false,
   "title": "Toastmasters Timer config",
-  "description": "Timings for https://andros613.com/toastmasters-timer/. Limits must satisfy 0 < green < yellow < red < end (checked by the app; JSON Schema cannot express it). Built-in presets: icebreaker, prepared, table-topics, evaluation.",
-  "$id": "https://andros613.com/toastmasters-timer/timings.schema.json"
+  "description": "Timings for https://andros613.com/toastmasters-roles/. Limits must satisfy 0 < green < yellow < red < end (checked by the app; JSON Schema cannot express it). Built-in presets: icebreaker, prepared, table-topics, evaluation.",
+  "$id": "https://andros613.com/toastmasters-roles/timings.schema.json"
 }

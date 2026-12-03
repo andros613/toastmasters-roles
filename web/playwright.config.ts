@@ -7,13 +7,13 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/toastmasters-timer/`,
+    baseURL: `http://localhost:${PORT}/toastmasters-roles/`,
     acceptDownloads: true,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `npx astro build && npx astro preview --ignore-lock --port ${PORT}`,
-    url: `http://localhost:${PORT}/toastmasters-timer/`,
+    url: `http://localhost:${PORT}/toastmasters-roles/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

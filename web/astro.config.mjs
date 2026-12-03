@@ -5,7 +5,7 @@ import { zoomZip } from './scripts/zoom-zip.mjs';
 
 export default defineConfig({
   site: 'https://andros613.com',
-  base: '/toastmasters-timer/',
+  base: '/toastmasters-roles/',
   output: 'static',
   integrations: [react(), zoomZip()],
 });

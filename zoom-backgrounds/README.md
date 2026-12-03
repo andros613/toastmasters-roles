@@ -4,7 +4,7 @@
 top band so it stays visible above your head; the center and lower area is left clear.
 
 - [`no-logo/`](no-logo/): the four images, ready to use. Also downloadable as one .zip from the
-  [timer website](https://andros613.com/toastmasters-timer/).
+  [timer website](https://andros613.com/toastmasters-roles/timer/).
 - [`with-logo/`](with-logo/): the same images with the Toastmasters logo. They are not published;
   [make them with one command](with-logo/README.md).
 

@@ -31,6 +31,13 @@ async function select(page: Page, name: string) {
   await expect(page.getByLabel('Speaker name', { exact: true })).toHaveValue(name);
 }
 
+/** Opens a row's "⋯" menu. The menu closes on scroll (by design), so scroll the button into view first. */
+async function openMenu(page: Page, label: string) {
+  const btn = page.getByRole('button', { name: label });
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+}
+
 async function tapWord(page: Page, word: string, times = 1) {
   for (let i = 0; i < times; i++) await tile(page, word).getByTestId('tap').click();
 }
@@ -143,7 +150,7 @@ test('settings: add, rename and remove filler words; threshold', async ({ page }
 
   // Remove "umm" (has counts): asks first. Cancel keeps it; confirm removes it.
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Actions for umm' }).click();
+  await openMenu(page, 'Actions for umm');
   await page.getByRole('menuitem', { name: 'Remove…' }).click();
   await expect(page.getByRole('dialog')).toContainText('2 counts');
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
@@ -151,7 +158,7 @@ test('settings: add, rename and remove filler words; threshold', async ({ page }
   await expect(tile(page, 'umm').getByTestId('count')).toHaveText('2');
 
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Actions for umm' }).click();
+  await openMenu(page, 'Actions for umm');
   await page.getByRole('menuitem', { name: 'Remove…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Remove word' }).click();
   await page.getByRole('tab', { name: 'Count' }).click();
@@ -159,7 +166,7 @@ test('settings: add, rename and remove filler words; threshold', async ({ page }
 
   // A word without counts is removed without asking.
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Actions for basically' }).click();
+  await openMenu(page, 'Actions for basically');
   await page.getByRole('menuitem', { name: 'Remove…' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Count' }).click();
@@ -174,11 +181,11 @@ test('speakers: + inserts below the selected one; rename; delete asks first', as
   await page.getByLabel('Speaker name', { exact: true }).fill('Cy');
   await expect(page.getByTestId('dk-speaker-row')).toHaveText([/^Ann/, /^Cy/, /^Bob/]);
 
-  await page.getByRole('button', { name: 'Actions for Cy' }).click();
+  await openMenu(page, 'Actions for Cy');
   await page.getByRole('menuitem', { name: 'Delete…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByTestId('dk-speaker-row')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Actions for Cy' }).click();
+  await openMenu(page, 'Actions for Cy');
   await page.getByRole('menuitem', { name: 'Delete…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete speaker' }).click();
   await expect(page.getByTestId('dk-speaker-row')).toHaveText([/^Ann/, /^Bob/]);
